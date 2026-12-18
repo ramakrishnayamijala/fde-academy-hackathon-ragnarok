@@ -30,4 +30,5 @@ run(
 run("tools/score.py", "--scorecard", "LOCAL_SCORECARD.md" if local else "SCORECARD.md")
 run("eval/check.py")
 run("eval/test_desk.py")
+run("eval/test_workspace.py")
 run("eval/measure.py")

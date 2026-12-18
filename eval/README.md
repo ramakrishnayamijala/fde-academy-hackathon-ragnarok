@@ -1,3 +1,3 @@
-# Your own tests
+# Evaluation tools
 
-Put your own questions here, in the same format as `scenarios/questions.jsonl` and `scenarios/key.jsonl`, so that `tools/score.py` can check them. Write the one command that runs them in `EVALUATION.md`.
+See [testing instructions](../TESTING.md) and [measurements](../EVALUATION.md). The answer checks, workspace authorization tests and independent retrieval probes run from verify.py. Run capture.py and visual.py separately against a running app. ingest.py produces private review candidates only.

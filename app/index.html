@@ -3,28 +3,44 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LaneSure AI · Intelligent Claims Assistant</title>
 <link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/desk.css">
+<script defer src="/static/desk.js"></script>
 <script defer src="/static/voice.js"></script><script defer src="/static/chat.js"></script>
 </head><body>
 <aside id="side">
 <div class="brand"><svg viewBox="0 0 40 44" width="38" aria-hidden="true"><path fill="#36ddc2" d="M20 1 38 8v12q0 14-18 23Q2 34 2 20V8Z"/><path d="M20 7 32 12v8q0 10-12 17Q8 30 8 20v-8Z" fill="#102844"/><path d="m13 21 5 5 10-12" stroke="white" fill="none" stroke-width="3.6"/></svg>LaneSure <span>AI</span></div>
 <button id="new" data-icon="plus">New conversation</button>
+<div id="destinations">
+<button id="assistant" data-icon="chat">Claims Assistant</button>
+<button id="claims" data-icon="case">Claim Explorer</button>
+<button id="library" data-icon="book">Policy Library</button>
+<button id="talk" data-icon="mic">Voice Assistant</button>
+<button id="demos" data-icon="grid">Demo Examples</button>
+</div>
 <h3>Recent chats</h3><nav id="history"></nav>
 <div class="asideFoot"><button id="settings" data-icon="adjust">Voice settings</button>
-<a href="/docs" target="_blank" rel="noopener" data-icon="book">API documentation ↗</a>
-<div class="note"><i></i> Synthetic data · Read only</div></div>
+<div class="note"><i></i> Demo profile · Read only</div>
+<div class="profile"><select aria-label="Demo role" id="role"><option value="claims_executive">Claims executive</option><option value="claims_manager">Claims manager</option><option value="customer">Customer</option></select>
+<input aria-label="Staff or customer ID" id="uid" value="ST-003" maxlength="60" spellcheck="false"></div></div>
 </aside>
 <button id="shade" aria-label="Close navigation"></button>
 <main>
 <header><button id="menu" aria-controls="side" aria-label="Toggle navigation" data-icon="menu"></button>
 <strong>Intelligent Claims Assistant</strong>
-<div class="profile"><select aria-label="Demo role" id="role"><option value="claims_executive">Claims executive</option><option value="claims_manager">Claims manager</option><option value="customer">Customer</option></select>
-<input aria-label="Staff or customer ID" id="uid" value="ST-003" maxlength="60" spellcheck="false"></div></header>
+<span id="roleLabel"></span>
+<button id="theme" aria-label="Toggle theme" data-icon="moon" title="Toggle theme"></button>
+<button id="evidenceToggle" aria-label="Toggle evidence" data-icon="panel" title="Toggle evidence"></button></header>
+<section id="voiceDesk" hidden><button id="orb" aria-label="Start voice question" data-icon="mic"></button>
+<div><strong id="voiceState">Ready</strong><canvas id="meter" width="184" height="30"></canvas><small id="voiceInfo"></small></div>
+<div><button id="configure" data-icon="adjust">Controls</button><button id="exit">Exit voice</button></div>
+</section>
 <div id="scroll">
 <section id="intro">
 <div class="mark" data-icon="spark"></div>
-<h1>How can I help <em>with your claim?</em></h1>
-<p>Ask by text or voice. Check the policy clauses and records behind each answer.</p>
+<h1>How can I help with <em>your claim today?</em></h1>
+<p>Ask about claim status, coverage, settlements and policy conditions.</p>
 <div id="samples"></div>
+<button id="tryDemo" data-icon="grid">Explore demo examples</button>
 </section>
 <section id="messages" aria-live="polite"></section>
 </div>
@@ -42,6 +58,12 @@
 </div></div>
 <small>18 Dec 2026 · Estimates require human approval. Use synthetic details only.</small></footer>
 </main>
+<section id="context" aria-label="Supporting evidence">
+<div class="contextTitle"><strong>Evidence</strong><button id="closeEvidence" aria-label="Close evidence" data-icon="close"></button></div>
+<div id="contextBody"></div></section>
+<dialog id="explorer"><div class="contextTitle"><h2 id="viewTitle"></h2><button id="closeView" aria-label="Close window" data-icon="close"></button></div>
+<form id="filter"><input id="term" type="search" maxlength="100" aria-label="Search"><select id="category" aria-label="Filter"></select><button>Search</button></form>
+<div id="results"></div><div id="pager"></div></dialog>
 <dialog id="prefs"><form method="dialog">
 <h2>Voice settings</h2>
 <label>Recognition language<select id="language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi (India)</option></select></label>

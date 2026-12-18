@@ -1,4 +1,6 @@
 const paths={
+  case:'M3 7h18v13H3zM9 7V4h6v3M3 12h18m-9-2v4',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  moon:'M20 15A9 9 0 0 1 9 4 9 9 0 1 0 20 15Z',panel:'M3 4h18v16H3zM14 4v16',close:'M6 6l12 12M6 18 18 6',
   plus:'M12 5v14M5 12h14',menu:'M3 6h18M3 12h18M3 18h18',
   chat:'M4 4h16v13H9l-5 4z',copy:'M8 8h12v13H8zM4 16V3h11',
   mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',
@@ -54,6 +56,8 @@ function historyList(){
 }
 function openChat(c){
   stopVoice()
+  exitVoice()
+  showContext()
   request?.abort()
   request=null
   dictated=false
@@ -71,18 +75,22 @@ function reset(){
   chats=[]
   openChat()
   const customer=$('role').value==='customer'
+  $('roleLabel').textContent=$('role').selectedOptions[0].text
+  const id=customer?'CL-26-0001847':'CL-26-0003895'
   $('samples').replaceChildren()
   for(const [symbol,title,question] of [
-    ['calc','Estimate payable',customer?'How much will my claim CL-26-0001847 pay?':'What is payable on CL-26-0003895?'],
-    ['clock','Reporting deadline','How soon must I report a loss?'],
-    ['book','Check coverage','Does Nil Depreciation cover tyres?'],
-    ['car','Cashless repair','Is G-114 a cashless garage today?']
+    ['clock','Check Claim Status','What is the status of '+id+'?'],
+    ['calc','Calculate Payable Amount','What is payable on '+id+'?'],
+    ['book','Understand Policy Coverage','Does Nil Depreciation cover tyres?'],
+    ['case','Check Approval Authority','Who can approve '+id+'?'],
+    ['car','Find Cashless Garages','Is G-114 a cashless garage today?'],
+    ['mic','Talk to LaneSure AI','Speak in English or Hindi']
   ]){
     const b=el('button'),s=el('span','','symbol'),copy=el('div',title)
     s.append(icon(symbol))
     copy.append(el('small',question))
     b.append(s,copy,icon('arrow'))
-    b.onclick=()=>{$('q').value=question;dictated=false;submit()}
+    b.onclick=symbol==='mic'?enterVoice:()=>sendText(question)
     $('samples').append(b)
   }
 }
@@ -102,7 +110,11 @@ function render({question,answer:a}){
   }
   const display=a.answer.replace(/₹\s*(\d[\d,]*(?:\.\d+)?)/g,(_,n)=>currency.format(Number(n.replaceAll(',',''))))
   msg.append(el('p',display))
+  enrich(msg,a)
   if(a.calculation){
+    const table=el('details')
+    table.append(el('summary','Calculation details'))
+    table.open=innerHeight>=900
     const labels={repair_estimate:'Garage estimate (before exclusions)',insured_value:'Insured value',parts:'Covered parts',depreciation:'Depreciation',labour:'Labour',consumables:'Covered consumables',compulsory:'Compulsory deductible',voluntary:'Voluntary deductible',payable:'Estimated payable'}
     for(const [key,label] of Object.entries(labels)){
       const num=a.calculation[key]
@@ -110,12 +122,13 @@ function render({question,answer:a}){
       const row=el('div',label,'row'+(key==='payable'?' total':''))
       const sign=['compulsory','voluntary','depreciation'].includes(key)?-1:1
       row.append(el('span',currency.format(num*sign||0)))
-      msg.append(row)
+      table.append(row)
     }
+    msg.append(table)
   }
   if(a.sources.length){
     const d=el('details'),list=el('ul')
-    d.open=true
+    d.open=!a.evidence?.length
     for(const ref of a.sources)list.append(el('li',ref))
     d.append(el('summary','Sources · '+a.sources.length),list)
     msg.append(d)
@@ -130,6 +143,7 @@ function render({question,answer:a}){
   play.onclick=()=>{if(!busy){if(muted)$('mute').click();speak(a.answer)}}
   bar.append(copy,play)
   msg.append(bar)
+  followups(msg,a)
   return msg
 }
 function loading(value){
@@ -152,7 +166,7 @@ async function submit(){
   const row={question},msg=render(row)
   $('scroll').scrollTop=$('scroll').scrollHeight
   try{
-    const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,user,conversation_id:current.id}),signal:controller.signal})
+    const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,user,previews:true,conversation_id:current.id}),signal:controller.signal})
     if(!res.ok)throw Error()
     row.answer=await res.json()
     if(request!==controller)return

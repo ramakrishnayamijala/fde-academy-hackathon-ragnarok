@@ -40,6 +40,9 @@ def path(prefix):
     return next(p for n, p in FILES.items() if n.startswith(prefix))
 
 
+page_numbers = {}
+
+
 def add(p, loc, body):
     ref = f"{p.name}, {loc}"
     chunks[ref] = " ".join(body.split())
@@ -86,7 +89,7 @@ for p in sorted(FILES.values()):
     try:
         if prefix in ("01", "02", "03", "14", "15", "16") and p.suffix == ".pdf":
             with pdf.open(p) as f:
-                raw = "\n".join(
+                raw = "\n\f\n".join(
                     page.get_text().split("LaneSure General Insurance Limited")[0]
                     for page in f
                 )
@@ -110,7 +113,8 @@ for p in sorted(FILES.values()):
                     loc = "Annexure C " + loc
                 else:
                     end = marks[i + 1].start() if i + 1 < len(marks) else len(raw)
-                add(p, loc, raw[m.end() : end])
+                ref = add(p, loc, raw[m.end() : end])
+                page_numbers[ref] = 1 + raw.count("\f", 0, m.start())
         elif p.name.startswith("Circular") and "scanned" not in p.name:
             with pdf.open(p) as f:
                 add(p, "page 1", f[0].get_text())

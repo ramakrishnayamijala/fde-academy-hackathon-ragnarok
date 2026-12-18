@@ -50,12 +50,12 @@ def recall(key):
 DB = "database: claims, policies"
 
 
-class User(BaseModel):
-    role: str
-    id: str = Field(max_length=60)
+from workspace import User, Browse, identity, attach, claims, library, clause
+from fastapi import HTTPException
 
 
 class Ask(BaseModel):
+    previews: bool = False
     question: str = Field(max_length=1600)
     user: User
     conversation_id: str | None = Field(default=None, max_length=120)
@@ -524,19 +524,13 @@ def public(q, day):
 def route(db, req):
     u = req.user
     customer = u.role == "customer"
-    if customer:
-        who = db.execute(
-            "SELECT * FROM customers WHERE customer_id=?", (u.id,)
-        ).fetchone()
-    elif u.role in ("claims_executive", "claims_manager"):
-        who = db.execute(
-            "SELECT * FROM staff WHERE staff_id=? AND role=?", (u.id, u.role)
-        ).fetchone()
-    else:
-        return refuse()
+    who = identity(db, u)
     if not who:
         return refuse()
     q = req.question.strip().lower()
+    exact = clause(q)
+    if exact:
+        return exact
     q = re.sub(r"\bc[\s-]*l[\s-]*(\d{2})[\s-]*(\d{7})\b", r"cl-\1-\2", q)
     q = re.sub(r"\bl\s*s[\s-]*p\s*c[\s-]*(\d{2})[\s-]*(\d{6})\b", r"ls-pc-\1-\2", q)
     q = re.sub(r"\bg[\s-]*(\d{3})\b", r"g-\1", q)
@@ -736,16 +730,31 @@ def route(db, req):
     return ans
 
 
+def connect():
+    db = sqlite3.connect(
+        (DATA / "database" / "lanesure_claims.db").as_uri() + "?mode=ro", uri=True
+    )
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA query_only=ON")
+    return closing(db)
+
+
+@app.post("/desk/{view}")
+def browse(view: str, req: Browse):
+    with connect() as db:
+        if not identity(db, req.user):
+            raise HTTPException(403, "Check your demo identity")
+        if view == "claims":
+            return claims(db, req)
+        if view == "library":
+            return library(req)
+        raise HTTPException(404)
+
+
 @app.post("/ask")
 def ask(req: Ask):
-    with closing(
-        sqlite3.connect(
-            (DATA / "database" / "lanesure_claims.db").as_uri() + "?mode=ro", uri=True
-        )
-    ) as db:
-        db.row_factory = sqlite3.Row
+    with connect() as db:
         try:
-            db.execute("PRAGMA query_only=ON")
             ans = route(db, req)
             verified_phone = req.user.role == "claims_manager" and re.fullmatch(
                 r"Policyholder phone — \+91 \d{5} \d{5}", ans["answer"]
@@ -755,7 +764,7 @@ def ask(req: Ask):
                 ans["answer"],
             ):
                 return missing("This evidence needs human review.")
-            return ans
+            return attach(ans, req.user) if req.previews else ans
         except (
             KeyError,
             ValueError,

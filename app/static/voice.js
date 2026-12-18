@@ -4,6 +4,7 @@ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
 let rec,utterance,muted=false,dictated=false,resumeTimer,speechTimer
 function state(name,message=''){
   document.body.dataset.state=name
+  voiceState(name)
   $('state').textContent=name
   $('notice').textContent=message
   $('stop').hidden=!['Listening','Transcribing','Speaking'].includes(name)
@@ -98,6 +99,7 @@ function listen(){
   if(busy)return
   if(rec){rec.stop();return}
   stopVoice(false)
+  if(synth?.speaking)return state('Ready','Wait for speech to stop, then tap the microphone.')
   if(!window.isSecureContext||!Recognition)return fail('Use Chrome or Edge on localhost or HTTPS for voice. You can still type.')
   const r=rec=new Recognition()
   r.lang=$('language').value

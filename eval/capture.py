@@ -39,7 +39,7 @@ with sync_playwright() as w:
             p.close()
             continue
         snap("desktop")
-        p.locator("#samples button").first.click()
+        p.locator("#samples button").nth(1).click()
         p.wait_for_selector("details")
         assert "1,09,200" in p.inner_text("article")
         snap("estimate")
