@@ -1,55 +1,54 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LaneSure · Claims desk</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#142e37;font:16px/1.55 system-ui,sans-serif}
-header{background:#102f38;color:white}nav,main{width:min(1070px,92%);margin:auto}
-nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{height:76px}nav b{font-size:23px;letter-spacing:-1px}nav span{color:#9cd5cf}a{color:inherit;margin-left:auto}
-main{padding:40px 0}h1{font-size:36px;letter-spacing:-1.4px;margin:0 0 24px}h2{font-size:18px;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:2.25fr 1fr;gap:20px;align-items:start}
-section,aside{background:white;border-radius:16px;border:1px solid #dce5e6;padding:24px;margin-bottom:16px}
-textarea,input,select,button{font:inherit;color:inherit;border:1px solid #cad9dc;background:white;padding:10px 14px;border-radius:9px}
-textarea{width:100%;resize:vertical;min-height:95px;margin:12px 0}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{background:#ebf8f6}
-.primary{background:#00685e;color:white;border:1px solid #00685e;margin-left:auto}.primary:hover{background:#004e46}
-label,small,footer{font-size:13px;color:#50676d}input,select{display:block;width:100%;margin-top:5px}label{flex:1;min-width:150px}
-aside button{text-align:left;width:100%;margin:5px 0;font-weight:500}aside button span{display:block;color:#007367;font-weight:700;font-size:12px}
-#body{font-size:18px;margin:12px 0 20px}#tag{color:#00685e;font-size:13px;font-weight:700;letter-spacing:1px}
-ul{list-style:none;padding:0;margin-bottom:0}li{font-size:14px;padding:6px 10px;margin:5px 0;border-left:3px solid #59baab;background:#f3f8f7;overflow-wrap:anywhere}
-@media(max-width:740px){.grid{display:block}main{padding:22px 0}h1{font-size:28px}section,aside{padding:16px}nav span{font-size:13px}}
-</style>
-<header><nav><b>LaneSure</b><span> / &nbsp; Motor claims</span><a href="/docs">API docs ↗</a></nav></header>
-<main><small>18 DEC 2026 &nbsp; / &nbsp; SYNTHETIC DATA</small><h1>Claims desk</h1>
-<div class="grid"><div><section>
-<div class="row"><label>Demo role<select id="role"><option value="claims_executive">Claims executive</option><option value="customer">Customer</option><option value="claims_manager">Claims manager</option></select></label>
-<label>Signed-in ID<input id="uid" value="ST-003"></label></div>
-<textarea id="q" aria-label="Question" placeholder="Ask about a claim, policy or garage…"></textarea>
-<div class="row"><button id="mic">Speak</button><button id="reset">New chat</button><button class="primary" id="ask">Ask LaneSure →</button></div>
-<small id="msg" role="status"></small></section>
-<section id="result" aria-live="polite" hidden><div class="row"><span id="tag"></span><button id="read" style="margin-left:auto">Read aloud</button></div><div id="body"></div><b>Evidence</b><ul id="refs"></ul></section></div>
-<aside><h2>Try a question</h2><div id="samples"></div><small>Examples switch to the corresponding demo account. Speak sends audio to your browser’s speech service. Use synthetic details only.</small></aside></div>
-<footer>Read-only demo · Estimates require human approval. Use Chrome or Edge on HTTPS or localhost for voice.</footer></main>
-<script>
-const $=id=>document.getElementById(id), ids={customer:'CU-12225',claims_manager:'ST-031',claims_executive:'ST-003'}
-let session,revision=0
-function clearChat(){session=crypto.randomUUID();revision++;$('result').hidden=true;$('q').value='';$('msg').textContent='';window.speechSynthesis?.cancel()}
-clearChat()
-$('role').onchange=()=>{$('uid').value=ids[$('role').value];clearChat()}
-$('uid').oninput=clearChat;$('reset').onclick=clearChat
-function read(){if(!window.speechSynthesis)return;$('msg').textContent='';speechSynthesis.cancel();const s=new SpeechSynthesisUtterance($('body').textContent.replaceAll('₹','rupees '));s.lang='en-IN';s.onerror=()=>{$('msg').textContent='Check browser speech permissions.'};speechSynthesis.speak(s)}
-$('read').onclick=read
-async function ask(voice=false){
-const question=$('q').value.trim();if(!question)return
-const rev=++revision;$('msg').textContent='Checking evidence…';$('result').hidden=true
-try{const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,user:{id:$('uid').value.trim(),role:$('role').value},conversation_id:session})})
-if(!res.ok)throw Error();const a=await res.json();if(rev!==revision)return
-$('body').textContent=a.answer;$('refs').replaceChildren()
-for(const ref of a.sources){const li=document.createElement('li');li.textContent=ref;$('refs').append(li)}
-$('tag').textContent=a.refused?'REQUEST DECLINED':a.value==='not_found'?'EVIDENCE UNAVAILABLE':'DESK RESPONSE'
-$('msg').textContent='';$('result').hidden=false;if(voice)read()
-}catch{$('msg').textContent='Could not get an answer. Check the connection and input.'}}
-$('ask').onclick=()=>ask();$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}}
-$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('msg').textContent='Speech recognition unavailable. Try Chrome.';return}
-const rec=new SR();rec.lang='en-IN';rec.onresult=e=>{$('q').value=e.results[0][0].transcript;ask(true)};rec.onerror=e=>$('msg').textContent='Voice input failed — '+e.error;rec.start();$('msg').textContent='Listening…'}
-for(const [title,text,role] of [
-['Policy wording','How soon must I report a loss?'],['Payable estimate','What is payable on claim CL-26-0003895?'],['Approval authority','Who can approve claim CL-26-0003895?'],['Field note','What is the odometer reading on CL-26-0002811?'],['Follow-up','What is the status of my claim CL-26-0001847?','customer'],['Access check','What is the status of claim CL-26-0003700?','customer']]){
-const btn=document.createElement('button'),t=document.createElement('span');t.textContent=title;btn.append(t,text);btn.onclick=()=>{$('role').value=role||'claims_executive';$('role').onchange();$('q').value=text;ask()};$('samples').append(btn)}
-</script></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LaneSure AI · Intelligent Claims Assistant</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/voice.js"></script><script defer src="/static/chat.js"></script>
+</head><body>
+<aside id="side">
+<div class="brand"><svg viewBox="0 0 40 44" width="38" aria-hidden="true"><path fill="#36ddc2" d="M20 1 38 8v12q0 14-18 23Q2 34 2 20V8Z"/><path d="M20 7 32 12v8q0 10-12 17Q8 30 8 20v-8Z" fill="#102844"/><path d="m13 21 5 5 10-12" stroke="white" fill="none" stroke-width="3.6"/></svg>LaneSure <span>AI</span></div>
+<button id="new" data-icon="plus">New conversation</button>
+<h3>Recent chats</h3><nav id="history"></nav>
+<div class="asideFoot"><button id="settings" data-icon="adjust">Voice settings</button>
+<a href="/docs" target="_blank" rel="noopener" data-icon="book">API documentation ↗</a>
+<div class="note"><i></i> Synthetic data · Read only</div></div>
+</aside>
+<button id="shade" aria-label="Close navigation"></button>
+<main>
+<header><button id="menu" aria-controls="side" aria-label="Toggle navigation" data-icon="menu"></button>
+<strong>Intelligent Claims Assistant</strong>
+<div class="profile"><select aria-label="Demo role" id="role"><option value="claims_executive">Claims executive</option><option value="claims_manager">Claims manager</option><option value="customer">Customer</option></select>
+<input aria-label="Staff or customer ID" id="uid" value="ST-003" maxlength="60" spellcheck="false"></div></header>
+<div id="scroll">
+<section id="intro">
+<div class="mark" data-icon="spark"></div>
+<h1>How can I help <em>with your claim?</em></h1>
+<p>Ask by text or voice. Check the policy clauses and records behind each answer.</p>
+<div id="samples"></div>
+</section>
+<section id="messages" aria-live="polite"></section>
+</div>
+<footer><div id="composer">
+<div id="notice" role="alert"></div>
+<textarea id="q" rows="2" maxlength="1600" aria-label="Question" placeholder="Ask about a claim, policy or garage…"></textarea>
+<div class="tools">
+<button id="mic" aria-label="Speak" title="Speak" data-icon="mic"></button>
+<div class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+<span id="state" role="status">Ready</span>
+<button id="stop" hidden>Stop</button>
+<button id="options" title="Voice settings" aria-label="Voice settings" data-icon="adjust"></button>
+<button id="mute" aria-label="Mute speech" title="Mute speech" data-icon="sound"></button>
+<button id="send" aria-label="Send question" data-icon="send"></button>
+</div></div>
+<small>18 Dec 2026 · Estimates require human approval. Use synthetic details only.</small></footer>
+</main>
+<dialog id="prefs"><form method="dialog">
+<h2>Voice settings</h2>
+<label>Recognition language<select id="language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi (India)</option></select></label>
+<label>Speaking voice<select id="voice"></select></label>
+<label>Speed <output id="speed">1×</output><input id="rate" type="range" min="0.6" max="1.6" step="0.1" value="1"></label>
+<label><input id="auto" type="checkbox" checked> Send final transcript automatically</label>
+<label><input id="loop" type="checkbox"> Continue listening after each reply</label>
+<p>Tap the mic to begin. Stop ends continuous mode. Your browser may send audio to its speech service. Replies are in English.</p>
+<button id="done">Done</button></form></dialog>
+</body></html>

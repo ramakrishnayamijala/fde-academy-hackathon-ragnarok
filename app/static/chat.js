@@ -1,0 +1,181 @@
+const paths={
+  plus:'M12 5v14M5 12h14',menu:'M3 6h18M3 12h18M3 18h18',
+  chat:'M4 4h16v13H9l-5 4z',copy:'M8 8h12v13H8zM4 16V3h11',
+  mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',
+  sound:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14',
+  mute:'M3 9h4l5-4v14l-5-4H3zM16 10l5 5m-5 0 5-5',
+  send:'M12 20V4M5 11l7-7 7 7',arrow:'M5 19 19 5M6 5h13v13',
+  adjust:'M3 7h7m4 0h7M3 17h3m4 0h11M10 4h4v6h-4zM6 14h4v6H6z',
+  spark:'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2v6m-3-3h6',
+  book:'M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  calc:'M5 2h14v20H5zM8 6h8M9 11h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l4 2',
+  car:'M3 11h18v7H3zM4 11l3-6h10l3 6M6 15h2m8 0h2M5 18v2m14-2v2'
+}
+function icon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',class:'icon',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))svg.setAttribute(key,value)
+  const path=document.createElementNS(svg.namespaceURI,'path')
+  path.setAttribute('d',paths[name])
+  svg.append(path)
+  return svg
+}
+for(const el of document.querySelectorAll('[data-icon]'))el.prepend(icon(el.dataset.icon))
+function el(tag,text='',cls=''){
+  const x=document.createElement(tag)
+  x.textContent=text
+  x.className=cls
+  return x
+}
+const users={customer:'CU-12225',claims_manager:'ST-031',claims_executive:'ST-003'}
+const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0})
+let chats=[],current,busy=false,request
+const narrow=matchMedia('(max-width:930px)')
+function sidebar(open){
+  document.body.classList.toggle('show',narrow.matches&&open)
+  document.body.classList.toggle('collapse',!narrow.matches&&!open)
+  $('menu').setAttribute('aria-expanded',open)
+}
+$('menu').onclick=()=>sidebar($('menu').getAttribute('aria-expanded')!=='true')
+$('shade').onclick=()=>sidebar(false)
+narrow.onchange=()=>sidebar(!narrow.matches)
+narrow.onchange()
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(narrow.matches)sidebar(false);stopVoice()}})
+function historyList(){
+  const nav=$('history')
+  nav.replaceChildren()
+  if(!chats.length)nav.append(el('p','Your conversations will appear here during this session.'))
+  for(const c of chats){
+    const b=el('button','',c===current?'selected':'')
+    b.append(icon('chat'),el('span',c.rows[0].question))
+    b.onclick=()=>openChat(c)
+    nav.append(b)
+  }
+}
+function openChat(c){
+  stopVoice()
+  request?.abort()
+  request=null
+  dictated=false
+  loading(false)
+  current=c||{id:crypto.randomUUID(),rows:[]}
+  $('q').value=''
+  $('messages').replaceChildren()
+  $('intro').hidden=!!current.rows.length
+  for(const row of current.rows)render(row)
+  historyList()
+  if(narrow.matches)sidebar(false)
+  $('scroll').scrollTop=$('scroll').scrollHeight
+}
+function reset(){
+  chats=[]
+  openChat()
+  const customer=$('role').value==='customer'
+  $('samples').replaceChildren()
+  for(const [symbol,title,question] of [
+    ['calc','Estimate payable',customer?'How much will my claim CL-26-0001847 pay?':'What is payable on CL-26-0003895?'],
+    ['clock','Reporting deadline','How soon must I report a loss?'],
+    ['book','Check coverage','Does Nil Depreciation cover tyres?'],
+    ['car','Cashless repair','Is G-114 a cashless garage today?']
+  ]){
+    const b=el('button'),s=el('span','','symbol'),copy=el('div',title)
+    s.append(icon(symbol))
+    copy.append(el('small',question))
+    b.append(s,copy,icon('arrow'))
+    b.onclick=()=>{$('q').value=question;dictated=false;submit()}
+    $('samples').append(b)
+  }
+}
+$('new').onclick=()=>{openChat();$('q').focus()}
+$('uid').oninput=reset
+$('role').onchange=()=>{$('uid').value=users[$('role').value];reset()}
+function render({question,answer:a}){
+  const msg=el('article')
+  $('messages').append(el('div',question,'user'),msg)
+  if(!a){msg.textContent='Checking evidence…';return msg}
+  msg.classList.toggle('denied',a.refused)
+  msg.append(el('strong',a.refused?'Access restricted':a.value==='not_found'?'Evidence unavailable':a.calculation?'Payable estimate':'LaneSure AI'))
+  if(a.claim){
+    const tags=el('div','','tags')
+    for(const t of [a.claim.number,a.claim.status,'Wording '+a.claim.wording])tags.append(el('span',t))
+    msg.append(tags)
+  }
+  const display=a.answer.replace(/₹\s*(\d[\d,]*(?:\.\d+)?)/g,(_,n)=>currency.format(Number(n.replaceAll(',',''))))
+  msg.append(el('p',display))
+  if(a.calculation){
+    const labels={repair_estimate:'Garage estimate (before exclusions)',insured_value:'Insured value',parts:'Covered parts',depreciation:'Depreciation',labour:'Labour',consumables:'Covered consumables',compulsory:'Compulsory deductible',voluntary:'Voluntary deductible',payable:'Estimated payable'}
+    for(const [key,label] of Object.entries(labels)){
+      const num=a.calculation[key]
+      if(num===undefined)continue
+      const row=el('div',label,'row'+(key==='payable'?' total':''))
+      const sign=['compulsory','voluntary','depreciation'].includes(key)?-1:1
+      row.append(el('span',currency.format(num*sign||0)))
+      msg.append(row)
+    }
+  }
+  if(a.sources.length){
+    const d=el('details'),list=el('ul')
+    d.open=true
+    for(const ref of a.sources)list.append(el('li',ref))
+    d.append(el('summary','Sources · '+a.sources.length),list)
+    msg.append(d)
+  }
+  const bar=el('div','','actions'),copy=el('button','Copy'),play=el('button','Replay')
+  copy.prepend(icon('copy'))
+  play.prepend(icon('sound'))
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText([a.answer,...a.sources].join('\n'));copy.textContent='Copied'}
+    catch{copy.textContent='Select text to copy'}
+  }
+  play.onclick=()=>{if(!busy){if(muted)$('mute').click();speak(a.answer)}}
+  bar.append(copy,play)
+  msg.append(bar)
+  return msg
+}
+function loading(value){
+  busy=value
+  for(const id of ['send','mic'])$(id).disabled=busy
+}
+async function submit(){
+  const question=$('q').value.trim()
+  const user={id:$('uid').value.trim().toUpperCase(),role:$('role').value}
+  if(!question||!user.id||busy)return
+  const voice=dictated
+  dictated=false
+  stopVoice(!voice)
+  const controller=request=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),59000)
+  loading(true)
+  state('Processing')
+  $('intro').hidden=true
+  $('q').value=''
+  const row={question},msg=render(row)
+  $('scroll').scrollTop=$('scroll').scrollHeight
+  try{
+    const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,user,conversation_id:current.id}),signal:controller.signal})
+    if(!res.ok)throw Error()
+    row.answer=await res.json()
+    if(request!==controller)return
+    current.rows.push(row)
+    chats=[current,...chats.filter(c=>c!==current)].slice(0,25)
+    historyList()
+    msg.previousElementSibling.remove()
+    msg.remove()
+    const result=render(row)
+    result.scrollIntoView({block:'start'})
+    state('Ready')
+    if(voice)speak(row.answer.answer,true)
+  }catch{
+    if(request!==controller)return
+    msg.textContent='Could not load an answer.'
+    $('q').value=question
+    fail('Check the connection and try again.')
+  }finally{
+    clearTimeout(timeout)
+    if(request===controller)loading(false)
+  }
+}
+$('send').onclick=submit
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()})
+reset()
