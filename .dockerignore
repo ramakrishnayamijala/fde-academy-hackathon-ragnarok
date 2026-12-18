@@ -4,8 +4,9 @@
 !app/*.py
 !app/*.txt
 !app/*.html
-!app/*.css
-!app/*.js
+!app/static/
+!app/static/*.css
+!app/static/*.js
 !app/reviewed.json
 !data/
 !data/documents/
