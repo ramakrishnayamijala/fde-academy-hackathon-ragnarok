@@ -10,7 +10,7 @@ function sendText(question){
   if(busy)return
   $('q').value=question
   dictated=false
-  submit()
+  return submit()
 }
 function showEvidence(open){
   $('context').hidden=!open
