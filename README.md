@@ -11,13 +11,17 @@ LaneSure AI helps customers and claims staff check motor insurance records, esti
 | Video walkthrough | Pending recording · [Nine-minute script](DEMO_SCRIPT.md) |
 | Team | Participant details pending |
 
-![LaneSure AI desktop](screenshots/desktop.png)
+![LaneSure AI desktop](screenshots/welcome-1366.png)
+
+[Claim timeline](screenshots/status-1366.png) · [Payment and evidence](screenshots/assessment-dark-1920.png) · [Voice workspace](screenshots/voice-1366.png) · [Claim Explorer](screenshots/explorer-1366.png) · [Policy Library](screenshots/library-1366.png) · [Mobile](screenshots/welcome-390.png)
 
 ## Try it
 
 - **Estimate a payment** as claims executive ST-003. Ask “What is payable on CL-26-0003895?” then “Who can approve it?” Compare the item deductions with the scanned regional limit.
 - **Check a correction** with “What mileage was recorded for CL-26-0002811?” Ask “Does it need referral?” to follow the manual's threshold.
 - **Test privacy** as customer CU-12225. Ask “What is the status of CL-26-0001847?” then request another customer's claim CL-26-0001378.
+
+Use **Demo Examples** to open a real question with the indicated demo identity. Claim Explorer supports search, status filters, claim items and estimates. Policy Library searches the issued wording, add-ons and grievance policy. Select a citation to inspect the permitted excerpt.
 
 Use Chrome or Edge on localhost or HTTPS. Press the microphone and ask “How soon must I report a loss?” Voice settings control language, voice, speed, automatic submission and continuous mode. Speech recognition may use a browser vendor service. Only use synthetic data. The identity switcher simulates sign-in and offers no real account protection.
 
@@ -55,7 +59,7 @@ Open http://127.0.0.1:8000/. In another terminal run `.\.venv\Scripts\python.exe
 | Local measurement | Result |
 |---|---|
 | [Official automated scenarios](LOCAL_SCORECARD.md) | 110/110 · 44/44 scenarios · 53 replies |
-| [Additional checks](TESTING.md) | 12 supplied update checks and 64 additional tests |
+| [Additional checks](TESTING.md) | 12 supplied update checks and 74 additional tests |
 | [Retrieval](EVALUATION.md) | 16/18 at rank one and 18/18 in the first five |
 | D9 | Browser events simulated. Hardware demonstration pending |
 
