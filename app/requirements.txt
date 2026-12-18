@@ -1,5 +1,5 @@
-fastapi
-uvicorn
-pypdf
-rank-bm25
-openai
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+PyMuPDF==1.26.6
+openpyxl==3.1.5
+python-docx==1.2.0

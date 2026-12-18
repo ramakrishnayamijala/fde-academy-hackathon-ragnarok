@@ -3,3 +3,11 @@
 #!include:.gitignore
 screenshots/
 hackathon/
+scenarios/
+tools/
+eval/
+data/database/csv/
+data/database/*.sql
+*.md
+!data/documents/**/*.md
+!data/documents/*.md
