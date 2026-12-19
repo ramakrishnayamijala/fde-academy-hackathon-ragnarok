@@ -37,6 +37,6 @@ This downloads a public model once. Inspect private local candidates against the
 
 ## Browser and voice checks
 
-Playwright Chromium exercises chat, role resets, citations, claim and policy search, file drops, the fixed navy sidebar and six viewport sizes from 390 to 1920 pixels. The speech test substitutes recognition and synthesis callbacks to check identifier normalization, denied permissions, silence, currency, loop control and mute. Screenshots in `screenshots/` show the running application. The original update screenshots document the baseline.
+Playwright Chromium exercises chat, role resets, citations, claim and policy search, file drops, both themes and both density settings at six viewport sizes from 390 to 1920 pixels. The speech test substitutes recognition and synthesis callbacks to check identifier normalization, denied permissions, silence, currency, loop control and mute. Screenshots in `screenshots/` show the running application. The original update screenshots document the baseline.
 
 For D9, use the public HTTPS page in Chrome with a real microphone and speakers. Open Voice Assistant, permit the microphone, ask about the reporting window and wait for speech with the F1 source visible. Check playback and silence, then test Stop and the mute control. Verify that hands-free mode listens only after the response ends. Record one uninterrupted successful question and spoken reply with citations. Hardware verification is still outstanding.

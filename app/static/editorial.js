@@ -1,7 +1,26 @@
-// Retire only the old desk appearance keys. Preserve voice and panel settings.
-try{
-  for(const key of ['deskTheme','deskAccent','deskDensity'])localStorage.removeItem(key)
-}catch{}
+function appearanceToggle(id,key,cls,on,off,icons,initial){
+  const button=$(id)
+  function render(active){
+    document.body.classList.toggle(cls,active)
+    button.setAttribute('aria-pressed',String(active))
+    button.title='Switch to '+(active?off:on)
+    button.replaceChildren(icon(icons[active?1:0]),el('span',active?on:off))
+  }
+  let active=initial
+  try{
+    const value=localStorage.getItem(key)
+    if([on,off,'Comfort'].includes(value))active=value===on
+  }catch{}
+  render(active)
+  button.onclick=()=>{
+    active=!active
+    render(active)
+    try{localStorage.setItem(key,active?on:off)}catch{}
+  }
+}
+try{localStorage.removeItem('deskAccent')}catch{}
+appearanceToggle('theme','deskTheme','dark','Dark','Light',['sun','moon'],true)
+appearanceToggle('density','deskDensity','compact','Compact','Comfortable',['lines','dense'],false)
 $('voiceSettings').append(icon('adjust'))
 $('voiceSettings').onclick=()=>$('prefs').showModal()
 $('present').onclick=()=>{$('present').textContent=document.body.classList.toggle('present')?'Exit presentation':'Present'}

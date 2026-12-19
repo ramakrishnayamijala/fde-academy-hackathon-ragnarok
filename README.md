@@ -11,7 +11,11 @@ LaneSure AI helps customers and claims staff check motor insurance records, esti
 | Video walkthrough | Pending recording · [Nine-minute script](DEMO_SCRIPT.md) |
 | Team | Ram ([@ramakrishnayamijala](https://github.com/ramakrishnayamijala)) and Bhargav Bonthapally ([@bhargav427b](https://github.com/bhargav427b)) · [Contributions](TEAM.md) |
 
-![LaneSure AI desktop](screenshots/welcome-1366.png)
+![LaneSure AI in Dark mode](screenshots/welcome-1366.png)
+
+Use the status bar to switch between **Dark** and **Light**, or **Compact** and **Comfortable**. A new browser starts in Dark and Comfortable. Both preferences stay in that browser.
+
+[Light workspace](screenshots/light-1366.png) · [Dark workspace](screenshots/welcome-1366.png) · [Compact](screenshots/compact.png) · [Comfortable](screenshots/comfortable.png)
 
 [Claim timeline](screenshots/status-1366.png) · [Payment and evidence](screenshots/payment-1920.png) · [Voice workspace](screenshots/voice-1366.png) · [Claim Explorer](screenshots/explorer-1366.png) · [Policy Library](screenshots/library-1366.png) · [Mobile](screenshots/welcome-390.png)
 
@@ -50,7 +54,7 @@ flowchart LR
 
 We deployed our FastAPI service from source with Cloud Build, Artifact Registry and Cloud Run in asia-south1. The Python 3.12 container runs as a non-root user and serves the UI and API on the injected PORT. It reads bundled synthetic evidence and a read-only SQLite database. No external database or paid model is required.
 
-Revision `fde-academy-hackathon-ragnarok-00003-c8m` runs with 1 vCPU, 1 GiB memory, a 60-second timeout, request-based billing and zero to one instances. In-memory conversations and temporary files can expire when the instance stops. Use synthetic data only. The public service supports text PDFs, DOCX, XLSX, CSV and TXT. Scans, images and WAV transcription require the local review environment.
+Revision `fde-academy-hackathon-ragnarok-00004-kww` runs with 1 vCPU, 1 GiB memory, a 60-second timeout, request-based billing and zero to one instances. In-memory conversations and temporary files can expire when the instance stops. Use synthetic data only. The public service supports text PDFs, DOCX, XLSX, CSV and TXT. Scans, images and WAV transcription require the local review environment.
 
 ## Run locally
 

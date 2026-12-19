@@ -23,6 +23,9 @@ with sync_playwright() as w:
             p.screenshot(path=f"screenshots/{name}-{width}.png")
 
         snap("welcome")
+        p.click("#theme")
+        snap("light")
+        p.click("#theme")
         p.locator("#samples button").first.click()
         p.wait_for_selector(".timeline")
         snap("status")
@@ -35,6 +38,7 @@ with sync_playwright() as w:
         p.wait_for_selector(".amount")
         snap("payment")
         if width == 1366:
+            p.click("#theme")
             for name in ["claims", "library"]:
                 p.click("#" + name)
                 if name == "claims":
@@ -54,6 +58,7 @@ with sync_playwright() as w:
                     snap("library")
                     p.locator("#results details button").first.click()
                     p.wait_for_selector("article .chips")
+            p.click("#theme")
             p.click("#demos")
             p.locator(".result").nth(2).click()
             p.wait_for_selector(".chips")

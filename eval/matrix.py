@@ -18,19 +18,35 @@ with sync_playwright() as w:
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.goto("http://127.0.0.1:8000/")
-        p.evaluate(
-            """()=>{localStorage.setItem('deskTheme','Dark');localStorage.setItem('deskAccent','rose');localStorage.setItem('deskDensity','Compact')}"""
-        )
-        p.reload()
-        assert p.evaluate(
-            """()=>['deskTheme','deskAccent','deskDensity'].every(k=>localStorage.getItem(k)===null) && !document.querySelector('#theme,#palette,#density,#accents') && getComputedStyle(document.querySelector('aside')).backgroundColor==='rgb(16, 38, 65)'"""
-        )
-        p.locator("#samples button").nth(1).click()
-        p.wait_for_selector(".amount")
-        assert not errors, errors
-        assert p.evaluate(
-            """['bar','scroll','composer','messages'].every(k=>{const e=document.getElementById(k);return e.scrollWidth<=e.clientWidth+1}) && document.body.scrollWidth<=innerWidth && document.querySelector('footer').getBoundingClientRect().bottom<=document.querySelector('#bar').getBoundingClientRect().top+1"""
-        ), width
+        assert not p.locator("#palette,#accents").count()
+        assert p.locator("#theme").get_attribute("aria-pressed") == "true"
+        for dark, compact in [
+            (True, False),
+            (False, False),
+            (False, True),
+            (True, True),
+        ]:
+            for key, value in [("theme", dark), ("density", compact)]:
+                if (
+                    p.locator("#" + key).get_attribute("aria-pressed")
+                    != str(value).lower()
+                ):
+                    p.click("#" + key)
+            p.reload()
+            assert p.evaluate("document.body.classList.contains('dark')") == dark
+            assert p.evaluate("document.body.classList.contains('compact')") == compact
+            p.locator("#samples button").nth(1).click()
+            p.wait_for_selector(".amount")
+            assert not errors, errors
+            assert p.evaluate(
+                """['bar','scroll','composer','messages'].every(k=>{const e=document.getElementById(k);return e.scrollWidth<=e.clientWidth+1}) && document.body.scrollWidth<=innerWidth && document.querySelector('footer').getBoundingClientRect().bottom<=document.querySelector('#bar').getBoundingClientRect().top+1"""
+            ), (width, dark, compact)
+            if width == 1536 and dark:
+                p.screenshot(
+                    path="screenshots/"
+                    + ("compact" if compact else "comfortable")
+                    + ".png"
+                )
         if width == 1366:
             p.locator(".chips button").first.click()
             p.get_by_text("What if my deductible changed?").click()

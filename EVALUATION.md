@@ -2,7 +2,7 @@
 
 ## Automated score
 
-[Local scorecard](LOCAL_SCORECARD.md) · **110/110** on the original 53 HTTP questions across 44 scenarios. Level scores were 7/7, 28/28, 51/51 and 24/24. No checked scenario failed. D9 requires a separate recording. The [live scorecard](SCORECARD.md) also records **110/110**. On 19 December we ran the unmodified tools/runner.py against [the public endpoint](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/ask) with scenarios/questions.jsonl. All 53 requests returned in 12 seconds on revision `fde-academy-hackathon-ragnarok-00003-c8m`. The original tools/score.py marked 44/44 scenarios handled. Public Chromium checks verified the payment breakdown, citations, synthetic PDF upload and deletion, and simulated voice events. D9 still requires physical audio.
+[Local scorecard](LOCAL_SCORECARD.md) · **110/110** on the original 53 HTTP questions across 44 scenarios. Level scores were 7/7, 28/28, 51/51 and 24/24. No checked scenario failed. D9 requires a separate recording. The [live scorecard](SCORECARD.md) also records **110/110**. On 19 December we ran the unmodified tools/runner.py against [the public endpoint](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/ask) with scenarios/questions.jsonl. All 53 requests returned in 12 seconds on revision `fde-academy-hackathon-ragnarok-00004-kww`. The original tools/score.py marked 44/44 scenarios handled. Public Chromium checks verified the payment breakdown, citations, synthetic PDF upload and deletion, and simulated voice events. D9 still requires physical audio.
 
 ## Retrieval independent of answer generation
 
@@ -53,13 +53,13 @@ ChatGPT/Codex generated the initial implementation from the organizer kit during
 
 ## Local tests and performance
 
-Run **RUN_TESTS.bat** on the configured Windows laptop. All 102 additional checks passed, including 12 update checks, 64 desk tests, 10 access and projection tests and 16 regression tests. They exercise altered evidence in a temporary DATA_DIR, identities, injection, date boundaries, monetary rules, simulation and follow-ups. Chromium passed all six screen sizes with the fixed navy and teal interface. Speech callbacks were simulated. Hardware remains unverified.
+Run **RUN_TESTS.bat** on the configured Windows laptop. All 102 additional checks passed, including 12 update checks, 64 desk tests, 10 access and projection tests and 16 regression tests. They exercise altered evidence in a temporary DATA_DIR, identities, injection, date boundaries, monetary rules, simulation and follow-ups. Chromium passed all six screen sizes with Dark and Light themes in Compact and Comfortable density (24 combinations). Speech callbacks were simulated. Hardware remains unverified.
 
 | Measurement | Median | P95 | Maximum |
 |---|---:|---:|---:|
-| Official requests, 53 | 14 ms | 42 ms | 101 ms |
-| 20 estimates with four client threads | 16.205 ms | 156.118 ms | 197.625 ms |
-| Search, 58 | 1.087 ms | 2.100 ms | 3.192 ms |
-| SQLite status lookup, 100 warm queries | 0.084 ms | 0.112 ms | 0.610 ms |
+| Official requests, 53 | 16 ms | 33 ms | 112 ms |
+| 20 estimates with four client threads | 29.784 ms | 142.164 ms | 194.853 ms |
+| Search, 58 | 0.812 ms | 2.338 ms | 2.551 ms |
+| SQLite status lookup, 100 warm queries | 0.071 ms | 0.100 ms | 0.613 ms |
 
-A previous clean start reached health in 2.50 seconds. Evidence import and indexing in the final benchmark took 0.899 seconds. An earlier server working set measurement was approximately 110 MiB. Local timings exclude cloud cold starts, speech and offline media review. See [tests](TESTING.md).
+A previous clean start reached health in 2.50 seconds. Evidence import and indexing in the final benchmark took 0.798 seconds. An earlier server working set measurement was approximately 110 MiB. Local timings exclude cloud cold starts, speech and offline media review. See [tests](TESTING.md).

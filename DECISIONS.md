@@ -38,6 +38,6 @@ ChatGPT/Codex generated the initial implementation during this event. Local Code
 
 File extracts live in a temporary room tied to a random token and demo identity. They can identify discrepancies but cannot establish ownership, change an assessment or authorize payment. The existing calculator reads verified records. F6 supplies the document checklist. Automatic OCR and speech candidates require human verification. The lean cloud image omits the optional OCR and offline audio stack. This keeps the API independent of model downloads but limits deployed formats.
 
-## 6. Keep one consistent desk layout
+## 6. Keep appearance controls in the status bar
 
-We restored the navy sidebar and teal actions from the earlier claims workspace. A single visual style reduces the number of layouts to maintain. Users retain panel resizing, responsive navigation, presentation mode and voice settings.
+We recovered the plum and champagne interface from the earlier design. The dark workspace emphasizes the cited evidence and settlement amount, while light mode supports bright rooms. Compact density brings more calculations into view. Comfortable density gives controls more space. Two independent preferences increase the number of layouts we test, so we verify all four combinations at six viewport sizes.
