@@ -74,13 +74,14 @@ synth?.addEventListener('voiceschanged',voices)
 function resume(){
   if($('loop').checked)resumeTimer=setTimeout(()=>listen(),550)
 }
-function speak(text,automatic=false){
+function speak(text,automatic=false,localOnly=!!uploadState.selected){
   stopVoice(!automatic)
   if(muted){if(automatic)resume();return}
   if(!synth||!window.SpeechSynthesisUtterance)return fail('No speech output available. The reply is shown above.')
   const u=utterance=new SpeechSynthesisUtterance(spoken(text))
-  const available=synth.getVoices()
-  u.voice=available.find(v=>v.voiceURI===$('voice').value)||available.find(v=>v.lang==='en-IN')||null
+  const available=synth.getVoices().filter(v=>!localOnly||v.localService)
+  if(localOnly&&!available.length)return fail('Document replies need a local speech voice. Read the reply above.')
+  u.voice=available.find(v=>v.voiceURI===$('voice').value)||available.find(v=>v.lang==='en-IN')||(localOnly?available[0]:null)
   u.lang=u.voice?.lang||'en-IN'
   u.rate=Number($('rate').value)
   u.onend=()=>{

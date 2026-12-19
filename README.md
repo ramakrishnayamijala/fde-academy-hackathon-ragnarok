@@ -21,6 +21,8 @@ LaneSure AI helps customers and claims staff check motor insurance records, esti
 - **Check a correction** with “What mileage was recorded for CL-26-0002811?” Ask “Does it need referral?” to follow the manual's threshold.
 - **Test privacy** as customer CU-12225. Ask “What is the status of CL-26-0001847?” then request another customer's claim CL-26-0001378.
 
+Open **Document Analysis** or the paperclip, download and unzip the synthetic samples and upload the garage estimate. Ask “What is the total repair estimate?” then “How much might LaneSure reimburse?” The first answer comes from the file. The second uses the authorized record. Clear files before changing cases. [Workflow](screenshots/upload-ready.png) · [Comparison](screenshots/upload-comparison.png)
+
 Use **Demo Examples** to open a real question with the indicated demo identity. Claim Explorer supports search, status filters, claim items and estimates. Policy Library searches the issued wording, add-ons and grievance policy. Select a citation to inspect the permitted excerpt.
 
 Use Chrome or Edge on localhost or HTTPS. Press the microphone and ask “How soon must I report a loss?” Voice settings control language, voice, speed, automatic submission and continuous mode. Speech recognition may use a browser vendor service. Only use synthetic data. The identity switcher simulates sign-in and offers no real account protection.
@@ -61,16 +63,16 @@ Open http://127.0.0.1:8000/. In another terminal run `.\.venv\Scripts\python.exe
 | Local measurement | Result |
 |---|---|
 | [Official automated scenarios](LOCAL_SCORECARD.md) | 110/110 · 44/44 scenarios · 53 replies |
-| [Additional checks](TESTING.md) | 12 supplied update checks and 82 additional tests |
+| [Additional checks](TESTING.md) | 102 local checks plus browser and upload tests |
 | [Retrieval](EVALUATION.md) | 41/58 at rank one and 58/58 in the first five on development probes |
 | D9 | Browser events simulated. Hardware demonstration pending |
 
 ## Built with
 
-The participant supplied LaneSure-Update.zip, which included an existing FastAPI implementation, reviewed media extracts and evaluation scripts. That baseline already earned 110/110 locally. Subsequent work focused on generalization, verification, interface design, access-scoped views, retrieval and voice. Claude Code independently reviewed the local implementation. See [requirements audit](REQUIREMENTS_TRACEABILITY.md) and [limitations](KNOWN_LIMITATIONS.md).
+ChatGPT/Codex generated LaneSure-Update.zip during this hackathon after analyzing the organizer’s starter kit, synthetic database, policy documents and published scenarios. The local Codex agent integrated, extended and tested it. Claude Code independently reviewed the implementation and identified generalization weaknesses. The first local baseline already scored 110/110. The [evaluation](EVALUATION.md) separates baseline, tuned and blind results. See [limitations](KNOWN_LIMITATIONS.md).
 
-Python, FastAPI, Uvicorn, SQLite, PyMuPDF, python-docx, openpyxl, NumPy, native HTML/CSS/JavaScript and browser speech APIs. Local review uses RapidOCR and faster-whisper with tiny.en. Playwright runs browser checks. Codex integrated the supplied LaneSure update, implemented changes, ran checks and prepared documentation. No paid inference or hosted language model. Docker and Cloud Run configuration is included.
+Python, FastAPI, Uvicorn, SQLite, PyMuPDF, python-docx, openpyxl, NumPy, native HTML/CSS/JavaScript and browser speech APIs. Local review uses RapidOCR and faster-whisper with tiny.en. Playwright runs browser checks. No paid inference or hosted language model. Docker and Cloud Run configuration is included.
 
-[Product brief](PRD.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Deployment](DEPLOYMENT.md) · [Submission](SUBMISSION_CHECKLIST.md)
+[Technical handover](TECHNICAL_HANDOVER.md) · [Product brief](PRD.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Deployment](DEPLOYMENT.md) · [Submission](SUBMISSION_CHECKLIST.md)
 
 LaneSure General Insurance and every customer, claim and identifier here are fictional.

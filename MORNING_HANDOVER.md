@@ -18,16 +18,16 @@ Do not share tokens or device codes. If the CLI is missing in the current termin
 
 ## Local verification
 
-- Clean restart succeeded. The full Windows test launcher passed. [Official local score](LOCAL_SCORECARD.md) is 110/110 across 44 scenarios and 53 replies. Median 11 ms, P95 29 ms, maximum 106 ms.
-- All 94 additional checks and 24 viewport/theme/density combinations passed. Review questions improved from 75 to 103 out of 104 after fixes. Historical eligibility for G-101 in June remains unverified.
-- On 58 development probes, recall@1/3/5 is 70.7% / 93.1% / 100%, MRR@5 0.823. The original 18 retain 88.9% / 100% at one and five. The independent pre-fix sample reached 18/24 at five.
+- Clean restart succeeded. The full Windows test launcher passed. [Official local score](LOCAL_SCORECARD.md) is 110/110 across 44 scenarios and 53 replies. Median 16 ms, P95 33 ms, maximum 117 ms.
+- All 102 additional checks and 24 viewport/theme/density combinations passed. Review questions improved from 75 to 103 out of 104 after fixes. Historical eligibility for G-101 in June remains unverified.
+- On 58 development probes, recall@1/3/5 is 70.7% / 93.1% / 100%, MRR@5 0.823. The original 18 retain 88.9% / 100% at one and five. The independent pre-fix sample reached 18/24 at five and 24/24 after tuning. Fresh blind answers scored 6/10 before inspection.
 - Physical voice, public deployment, live scoring and video are pending. Local Docker engine was unavailable. [Known limitations](KNOWN_LIMITATIONS.md) and [technical handover](TECHNICAL_HANDOVER.md).
 
 ## How it works
 
 FastAPI checks simulated identity and ownership before returning claim information. SQLite is read-only. Contract dates, add-ons and circulars determine applicable clauses. Document search combines BM25, local latent semantic ranking and authority metadata. Exact arithmetic handles replacement costs, depreciation, labour and deductibles. Local RapidOCR and faster-whisper produce offline review candidates. At runtime reviewed media require matching file hashes. No generative LLM is used.
 
-Overnight work added the plum interface, persistent themes and density, evidence trail, conflict cards, case history, staff deductible simulation and presentation mode. Morning fixes covered version, date, count, ambiguous garage, survey and follow-up handling. Local branch overnight-baseline preserves the earlier working state. Review files remain local only.
+Overnight work added the chat interface, persistent themes and density, evidence trail, conflict cards, case history, staff deductible simulation and presentation mode. Morning fixes covered version, date, count, ambiguous garage, survey and follow-up handling. Local branch overnight-baseline preserves the earlier working state. Final updates include temporary uploads, Light and Dark modes, Rose and Teal accents and manual-based regional membership. Review files remain local only.
 
 ## Recording cues
 

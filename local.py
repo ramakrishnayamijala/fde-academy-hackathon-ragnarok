@@ -105,6 +105,8 @@ if __name__ == "__main__":
                 ("eval/capture.py",),
                 ("eval/visual.py",),
                 ("eval/matrix.py",),
+                ("eval/upload_browser.py",),
+                ("eval/upload_formats.py",),
                 ("eval/performance.py",),
             ]:
                 subprocess.run([sys.executable, *args], check=True)

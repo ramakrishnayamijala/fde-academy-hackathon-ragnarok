@@ -2,7 +2,7 @@
 
 1. **Who benefits?** Customers checking claims and staff calculating or reviewing estimates.
 2. **What is AI-assisted?** Local ranked retrieval, offline recognition and browser speech. Answer generation uses explicit rules.
-3. **Where did the baseline come from?** A participant-supplied update integrated after the original kit commit.
+3. **Where did the baseline come from?** ChatGPT/Codex generated it during this hackathon from the organizer’s kit. Local Codex integrated it and Claude Code reviewed it.
 4. **How do you chunk?** By contract clause, manual section, endorsement, worksheet cell or reviewed media locator.
 5. **Why BM25?** It preserves exact vocabulary and rewards informative terms.
 6. **What supplies semantic similarity?** A 64-dimensional projection fitted on local TF-IDF vectors.

@@ -129,30 +129,35 @@ def payout(db, c, breakdown=None):
     )
 
 
+def region_cities(section):
+    definition, ref = get("16", section)
+    listing = definition.partition("made up of ")[2].partition(".")[0]
+    return {
+        s.strip().casefold() for s in re.split(r",|\band\b", listing) if s.strip()
+    }, ref
+
+
 def authority(c, amount, total):
     body, ref = get("04", "section 5")
     limits = money(body)
     refs = [ref]
     if c["cause"].startswith("flood"):
         day = when(c["intimation_date"])
-        city = c["loss_city"]
-        if city in ("Pune", "Kolhapur", "Satara"):
+        city = c["loss_city"].strip().casefold()
+        west, west_ref = region_cities("1.23")
+        north, north_ref = region_cities("1.24")
+        if city in west:
             body, ref = media["44", ""]
             if active(ref, day) and TODAY >= when(body.split("Effective")[-1]):
                 limits = money(body)
                 refs.insert(0, ref)
-        elif city in (
-            "Delhi",
-            "New Delhi",
-            "Gurugram",
-            "Noida",
-            "Ghaziabad",
-            "Faridabad",
-        ):
+                refs.append(west_ref)
+        elif city in north:
             body, ref = get("Memo_NR", "page 1")
             if day >= when(body.split("on or after")[-1]):
                 limits[0] = money(body)[0]
                 refs.insert(0, ref)
+                refs.append(north_ref)
     role = (
         "Head of Claims"
         if total or amount > limits[1]

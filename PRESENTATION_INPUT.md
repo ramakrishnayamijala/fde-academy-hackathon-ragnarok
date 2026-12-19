@@ -1,6 +1,6 @@
 # Recording and presentation cues
 
-1. Show the clean Git checkpoint and original interface. Credit the supplied update and explain the README injection.
+1. Show the clean Git checkpoint and original interface. Credit ChatGPT/Codex for the initial in-event implementation and Claude Code for independent review and explain the README injection.
 2. Show the architecture diagram in ARCHITECTURE.md. Trace one authorized request from read-only SQLite through the selected wording.
 3. Demonstrate voice reporting, the refusal and a handwritten reading. Keep the address and evidence visible.
 4. Show CL-26-0003895, the settlement bar, approval circular and hypothetical deductible. Explain that the estimate is provisional.

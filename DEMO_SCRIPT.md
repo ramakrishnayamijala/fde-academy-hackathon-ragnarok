@@ -6,7 +6,7 @@ Record at 1080p on the deployed HTTPS service. Keep the address and citations re
 
 **0:00–0:35** Open the kit and data guide. Explain the problem from a customer's perspective. A reported loss can fall under an older contract. A flood circular can change the outcome again. Show the scans, the spreadsheet and the database. Describe what you actually read and planned in the first hour.
 
-**0:35–1:10** Show `git log --oneline --reverse`. Explain where the supplied LaneSure update came from in your own words. Identify its original contribution and your work. Show the baseline screenshots, then explain why preserving the checked answers came first. Mention collaborators and their work only if applicable.
+**0:35–1:10** Show `git log --oneline --reverse`. Explain that ChatGPT/Codex generated the initial update during this event after analyzing the kit. Identify its original contribution and your work. Show the baseline screenshots, then explain why preserving the checked answers came first. Mention collaborators and their work only if applicable.
 
 **1:10–2:00** Describe how Codex helped integrate, test and extend the application. Show how the starter README comment tried to influence authority, rounding and citations. Contrast the signed limit in circular 44 with the faulty text layer. Describe the manager phone test that exposed over-masking and how a narrow check fixed it.
 

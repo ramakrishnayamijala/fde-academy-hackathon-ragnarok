@@ -625,6 +625,16 @@ def route(db, req):
     if not who:
         return refuse()
     q = req.question.strip().lower()
+    # Canonicalize variants before the same authorization and routing checks.
+    q = re.sub(r"\bsigns?[- ]off\b", "approve", q)
+    q = re.sub(
+        r"\bsurvey(?:or)?(?:['’]s|s['’]?)?\s+(?:notes?|observations?|comments?)\b",
+        "survey remarks",
+        q,
+    )
+    q = re.sub(r"\b(?:notified|notifying|notifies)\b", "notify", q)
+    if re.search(r"\bclaim\b.*\b(?:moving|progressing|advancing)\b", q):
+        q += " status"
     q = re.sub(
         r"kitna\s+(?:paisa|paisa bhi|payment|amount)\s+milega", "kitna milega", q
     )
@@ -974,6 +984,9 @@ def ask(req: Ask):
             return missing("The evidence is incomplete or needs review.")
 
 
+from uploads import install
+
+install(app, connect, ask, Ask)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 

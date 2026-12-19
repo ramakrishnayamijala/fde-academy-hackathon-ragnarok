@@ -31,17 +31,33 @@ The first 18 probes are retained from the update. Another 40 exercise exclusions
 | Update to final search on original 18 at five | 17/18 | 18/18 | Yes |
 | Independent reviewer questions before and after fixes | 75/104 | 103/104 | Yes |
 
-Claude Code independently measured 18/24 at five on its own retrieval probes before the final fixes. This was a separate set. The 104-question review rerun followed inspection of failures, so it measures regression repair and is no longer blind. One historical garage probe remained unresolved. The desk returned not_found for G-101 on 1 June 2026 because a November snapshot alone cannot establish June status. Review inputs and outputs stay local.
+## Blind results and later regression checks
+
+Claude Code measured **6/10 on ten fresh blind questions**. After inspecting the four misses, we normalized approval, survey, progress and notification language. The same prompts now return approval authority, filtered remarks, claim stage and v4 F1’s 48-hour limit. This rerun is a development check. No new blind score is available.
+
+The earlier 104-question set was reproduced against the baseline checkpoint and rerun after fixes. **103/104 is tuned regression performance**. The remaining disagreement concerns G-101 before the first available dated register. The assistant declined to infer eligibility from a later snapshot.
+
+| Retrieval set | Recall@1 before → after | Recall@5 before → after | MRR@5 before → after |
+|---|---|---|---|
+| Original 18, final tuning pass | 16/18 → 16/18 | 18/18 → 18/18 | 0.931 → 0.931 |
+| Reviewer 24, initially independent | 9/24 → 12/24 | 18/24 → 24/24 | 0.531 → 0.712 |
+| Additional 12, withheld from tuning | 10/12 → 10/12 | 11/12 → 11/12 | 0.875 → 0.875 |
+
+The reviewer’s original independent Recall@5 was **75%**. After inspecting misses, we expanded terms for notification, consumables, write-offs, complaints, prevailing wording and delegation. The later 24/24 is tuned. The 12 fixed validation examples are locally authored. The 58 development probes above overlap the original 18. These sets should not be pooled.
+
+The independent financial implementation matched all 815 stored amounts and all 1,097 computable estimates within ₹1. The other 53 of 1,150 were not computable. Enforcing the five-year N4 condition separately changes 32 outcomes. Estimates honor the recorded add-on. Verify eligibility manually.
+
+ChatGPT/Codex generated the initial implementation from the organizer kit during this event. Local Codex extended it. Claude Code reviewed it independently. Runtime media facts in the original evidence room use manually reviewed SHA-256-bound extracts. Local OCR and audio transcription supply review candidates. Temporary upload extraction does not amend verified records.
 
 ## Local tests and performance
 
-Run **RUN_TESTS.bat** on the configured Windows laptop. All 94 additional checks passed, including 12 update checks, 64 desk tests, 10 access and projection tests and 8 regression tests. They exercise altered evidence in a temporary DATA_DIR, identities, injection, date boundaries, monetary rules, simulation and follow-ups. Chromium passed all six screen sizes across both themes and both densities. Speech callbacks were simulated. Hardware remains unverified.
+Run **RUN_TESTS.bat** on the configured Windows laptop. All 102 additional checks passed, including 12 update checks, 64 desk tests, 10 access and projection tests and 16 regression tests. They exercise altered evidence in a temporary DATA_DIR, identities, injection, date boundaries, monetary rules, simulation and follow-ups. Chromium passed all six screen sizes across both themes and both densities. Speech callbacks were simulated. Hardware remains unverified.
 
 | Measurement | Median | P95 | Maximum |
 |---|---:|---:|---:|
-| Official requests, 53 | 11 ms | 29 ms | 106 ms |
-| 20 estimates with four client threads | 20.6 ms | 193.8 ms | 259.7 ms |
-| Search, 58 | 1.13 ms | 2.12 ms | 3.08 ms |
-| SQLite status lookup, 100 warm queries | 0.073 ms | 0.105 ms | 1.132 ms |
+| Official requests, 53 | 16 ms | 33 ms | 117 ms |
+| 20 estimates with four client threads | 20.779 ms | 190.408 ms | 227.952 ms |
+| Search, 58 | 1.187 ms | 2.034 ms | 3.788 ms |
+| SQLite status lookup, 100 warm queries | 0.095 ms | 0.132 ms | 0.515 ms |
 
-Time to healthy service was 2.98 seconds. Evidence import and indexing in the separate benchmark took 1.284 seconds. Server working set was approximately 110 MiB. Local timings exclude cloud cold starts, speech and offline media review. See [tests](TESTING.md).
+Time to healthy service was 2.50 seconds. Evidence import and indexing in the separate benchmark took 1.076 seconds. An earlier server working set measurement was approximately 110 MiB. Local timings exclude cloud cold starts, speech and offline media review. See [tests](TESTING.md).

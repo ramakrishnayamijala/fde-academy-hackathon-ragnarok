@@ -1,6 +1,6 @@
 # Verification
 
-On this laptop use `RUN_TESTS.bat`. It checks or starts the local server, runs the scorer self-test, verify.py, eight additional regression cases, browser scripts, the viewport matrix and performance probes. Windows launchers use local.py and the project's virtual environment. Set LANESURE_HEADLESS=1 to suppress browser opening. The browser suite needs the Chromium installation below.
+On this laptop use `RUN_TESTS.bat`. It checks or starts the local server, runs the scorer self-test, verify.py, the desk, access, regression, upload and routing checks, browser scripts, the viewport matrix and performance probes. Windows launchers use local.py and the project's virtual environment. Set LANESURE_HEADLESS=1 to suppress browser opening. The browser suite needs the Chromium installation below.
 
 Run in PowerShell at the repository root with the server on port 8000.
 
@@ -23,6 +23,8 @@ The unmodified scoring path, also used by verify.py, is
 ```
 
 Check the reported points after each run. The scorer can exit successfully even when points are lost. Only the HTTP runner targets the supplied service. Additional probes and retrieval tests run in process.
+
+The upload browser suite exercises the local server with synthetic samples from demo_documents. Run `python eval/upload_formats.py --ocr` for optional local OCR and WAV tests with the review dependencies and local model. Files and outputs stay on this laptop.
 
 ## Media review
 

@@ -1,0 +1,17 @@
+#files{width:min(740px,95vw);max-height:88dvh;overflow:auto;overflow-wrap:anywhere;padding:var(--space);color:var(--ink);background:var(--paper)}
+#files h3{font:600 1.1em system-ui;color:var(--ink);margin:16px 0 8px;text-transform:none;letter-spacing:normal}
+#files small{display:block;color:var(--muted);margin:5px 0}
+#files a,#activeDoc,#attach,#files strong{color:var(--teal)}
+#files #drop{width:100%;border:2px dashed var(--teal);padding:var(--space);border-radius:14px;background:var(--tint);color:var(--teal);margin:12px 0 4px}
+.docActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+#files .docActions button,#fileDetail button,#activeDoc,#attach{padding:7px 10px;border-radius:9px;background:var(--tint);color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+#files .docActions .chosen,#files .docActions button:hover{background:var(--teal);color:var(--paper)}
+#files .docCheck{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.docCheck small{grid-column:1/-1}
+.docCheck input{min-width:0;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px}
+#files .good{color:var(--ok)}#files .verify{color:var(--warn)}
+#files table{width:100%;table-layout:fixed;font-size:.88em}
+#files td{padding:6px;border-bottom:1px solid var(--line)}
+#files tr:first-child{font-weight:bold;background:var(--tint)}
+#activeDoc{font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:540px){#composer .wave{display:none}#composer .tools{gap:3px}#attach{padding:5px}#composer #state{font-size:10px}}

@@ -29,7 +29,7 @@ function sourceCard(r,index){
   title.append(el('small',[index+1,r.type,r.authority,r.page?'p. '+r.page:''].filter(Boolean).join('  ·  ')),el('strong',r.name.replace(/^\d+_/,'').replace(/\.[a-z]+$/i,'').replaceAll('_',' ')),el('span',r.locator))
   line.append(icon(r.type==='Database'?'case':'book'),title)
   card.append(line,el('small',r.name))
-  if(/scanned|\.wav|\.jpg|\.png/i.test(r.name)&&r.excerpt)card.append(el('small','Reviewed extract · hash matched'))
+  if(r.type!=='Upload'&&/scanned|\.wav|\.jpg|\.png/i.test(r.name)&&r.excerpt)card.append(el('small','Reviewed extract · hash matched'))
   if(r.version||r.effective||r.status)card.append(el('p',[r.version,r.status,r.effective?'From '+r.effective:'',r.until?'Before '+r.until:''].filter(Boolean).join(' · ')))
   card.append(el('blockquote',r.excerpt||(r.type==='Database'?'The answer uses a read-only query with the selected demo identity.':'Reference only. No shareable excerpt is available.')))
   return card
@@ -76,6 +76,7 @@ function enrich(msg,a){
   }
   if(a.claim&&a.value===a.claim.status){
     const timeline=el('div','','timeline')
+    timeline.dataset.status=a.value
     const normal=['intimated','surveyed','assessed','approved','settled']
     const stages=normal.includes(a.value)?normal:['intimated',a.value]
     for(const stage of stages)timeline.append(el('span',stage,stage===a.value?'current':''))
@@ -184,6 +185,7 @@ function display(viewName){
   stopVoice()
   if(narrow.matches)sidebar(false)
   view=viewName
+  $('explorer').dataset.view=view
   $('viewTitle').textContent=$(view).textContent
   $('filter').hidden=view==='demos'
   $('term').value=''

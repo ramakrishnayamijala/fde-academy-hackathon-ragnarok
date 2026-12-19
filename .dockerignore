@@ -9,6 +9,8 @@ claude_review/
 !app/static/*.css
 !app/static/*.js
 !app/reviewed.json
+!demo_documents/
+!demo_documents/Sample_*.pdf
 !data/
 !data/documents/
 !data/documents/**

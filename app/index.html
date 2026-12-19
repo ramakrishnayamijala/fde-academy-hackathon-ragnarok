@@ -4,6 +4,8 @@
 <title>LaneSure AI · Intelligent Claims Assistant</title>
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/desk.css">
+<link rel="stylesheet" href="/static/upload.css">
+<script defer src="/static/upload.js"></script>
 <script defer src="/static/desk.js"></script>
 <script defer src="/static/voice.js"></script><script defer src="/static/chat.js"></script>
 <link rel="stylesheet" href="/static/editorial.css"><script defer src="/static/editorial.js"></script></head><body>
@@ -14,6 +16,7 @@
 <button id="assistant" data-icon="chat">Claims Assistant</button>
 <button id="claims" data-icon="case">Claim Explorer</button>
 <button id="library" data-icon="book">Policy Library</button>
+<button id="documents" data-icon="clip">Document Analysis</button>
 <button id="talk" data-icon="mic">Voice Assistant</button>
 <button id="demos" data-icon="grid">Demo Examples</button>
 </div>
@@ -46,8 +49,10 @@
 </div>
 <footer><div id="composer">
 <div id="notice" role="alert"></div>
+<button id="activeDoc" hidden></button>
 <textarea id="q" rows="2" maxlength="1600" aria-label="Question" placeholder="Ask about a claim, policy or garage…"></textarea>
 <div class="tools">
+<button id="attach" data-icon="clip" title="Attach documents" aria-label="Attach documents"></button>
 <button id="mic" aria-label="Speak" title="Speak" data-icon="mic"></button>
 <div class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
 <span id="state" role="status">Ready</span>
@@ -64,6 +69,14 @@
 <dialog id="explorer"><div class="contextTitle"><h2 id="viewTitle"></h2><button id="closeView" aria-label="Close window" data-icon="close"></button></div>
 <form id="filter"><input id="term" type="search" maxlength="100" aria-label="Search"><select id="category" aria-label="Filter"></select><button>Search</button></form>
 <div id="results"></div><div id="pager"></div></dialog>
+<dialog id="files">
+<div class="contextTitle"><h2>Document Analysis</h2><button id="closeFiles" aria-label="Close documents" data-icon="close"></button></div>
+<button id="drop">Browse or drop claim files here</button>
+<input id="picker" type="file" multiple hidden accept=".pdf,.png,.jpeg,.jpg,.docx,.xlsx,.txt,.csv,.wav">
+<small>Synthetic data only · 5 files · 10 MB each · 15 min · PDF, images, Office, CSV, TXT and local WAV</small>
+<div class="docActions"><a href="/samples.zip" download>Download Sample Documents</a><button id="clearDocs">Clear all</button></div>
+<div id="fileStatus" role="status"></div><div id="fileList"></div><div id="fileDetail"></div>
+</dialog>
 <dialog id="prefs"><form method="dialog">
 <h2>Voice settings</h2>
 <label>Recognition language<select id="language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi (India)</option></select></label>
@@ -73,4 +86,4 @@
 <label><input id="loop" type="checkbox"> Continue listening after each reply</label>
 <p>Tap the mic to begin. Stop ends continuous mode. Your browser may send audio to its speech service. Replies are in English.</p>
 <button id="done">Done</button></form></dialog>
-<div id="bar"><div><span id="connection" role="status">Checking</span><span class="optional">Read only · <span id="account"></span></span></div><div class="middle"><span id="duration"></span><span id="topic">New conversation</span> · 18 Dec 2026</div><div><select id="palette" aria-label="Theme"><option>System</option><option>Light</option><option>Dark</option></select><select id="density" aria-label="Density"><option>Comfort</option><option>Compact</option></select><span id="audioState">Ready</span><button id="preferences" aria-label="Settings"></button></div></div></body></html>
+<div id="bar"><div><span id="connection" role="status">Checking</span><span class="optional">Read only · <span id="account"></span></span></div><div class="middle"><span id="duration"></span><span id="topic">New conversation</span> · 18 Dec 2026</div><div><select id="palette" aria-label="Theme"><option>Light</option><option>Dark</option><option>System</option></select><div id="accents" role="group" aria-label="Accent color"><button id="rose" aria-label="Rose" title="Rose"></button><button id="teal" aria-label="Teal" title="Teal"></button></div><select id="density" aria-label="Density"><option value="Comfort">Comfortable</option><option>Compact</option></select><span id="audioState">Ready</span><button id="preferences" aria-label="Settings"></button></div></div></body></html>
