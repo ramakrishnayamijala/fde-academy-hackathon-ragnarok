@@ -23,7 +23,7 @@ LaneSure AI helps customers and claims staff check motor insurance records, esti
 - **Check a correction** with “What mileage was recorded for CL-26-0002811?” Ask “Does it need referral?” to follow the manual's threshold.
 - **Test privacy** as customer CU-12225. Ask “What is the status of CL-26-0001847?” then request another customer's claim CL-26-0001378.
 
-Open **Document Analysis** or the paperclip, download and unzip the synthetic samples and upload the garage estimate. Ask “What is the total repair estimate?” then “How much might LaneSure reimburse?” The first answer comes from the file. The second uses the authorized record. Clear files before changing cases. [Workflow](screenshots/upload-ready.png) · [Comparison](screenshots/upload-comparison.png)
+Select the **paperclip beside the microphone** or open **Document Analysis** to download the synthetic samples. Unzip the files and drag the garage estimate into the chat or browse to attach it. Ask “What is the total repair estimate?” then “How much might LaneSure reimburse?” The first answer comes from the file. The second uses the authorized record. Clear files before changing cases. [Attachment](screenshots/live-chat-attachment.png) · [Cited answer](screenshots/live-chat-citation.png) · [Workflow](screenshots/upload-ready.png) · [Comparison](screenshots/upload-comparison.png)
 
 Use **Demo Examples** to open a real question with the indicated demo identity. Claim Explorer supports search, status filters, claim items and estimates. Policy Library searches the issued wording, add-ons and grievance policy. Select a citation to inspect the permitted excerpt.
 
@@ -50,7 +50,7 @@ flowchart LR
 
 We deployed our FastAPI service from source with Cloud Build, Artifact Registry and Cloud Run in asia-south1. The Python 3.12 container runs as a non-root user and serves the UI and API on the injected PORT. It reads bundled synthetic evidence and a read-only SQLite database. No external database or paid model is required.
 
-Revision `fde-academy-hackathon-ragnarok-00001-jl5` runs with 1 vCPU, 1 GiB memory, a 60-second timeout, request-based billing and zero to one instances. In-memory conversations and temporary files can expire when the instance stops. Use synthetic data only. The public service supports text PDFs, DOCX, XLSX, CSV and TXT. Scans, images and WAV transcription require the local review environment.
+Revision `fde-academy-hackathon-ragnarok-00002-dzw` runs with 1 vCPU, 1 GiB memory, a 60-second timeout, request-based billing and zero to one instances. In-memory conversations and temporary files can expire when the instance stops. Use synthetic data only. The public service supports text PDFs, DOCX, XLSX, CSV and TXT. Scans, images and WAV transcription require the local review environment.
 
 ## Run locally
 
