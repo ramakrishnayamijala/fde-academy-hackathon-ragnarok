@@ -1,44 +1,47 @@
-# Evaluation
+# Evaluation · 19 December 2026
 
-## Local scorecard
+## Automated score
 
-The unmodified HTTP runner and scorer returned **110/110** for 53 questions in 44 checked scenarios. No checked scenario failed. [Local scorecard](LOCAL_SCORECARD.md) · D9 is judged separately from a recording and remains unverified. A public scorecard requires the deployed service.
+[Local scorecard](LOCAL_SCORECARD.md) · **110/110** on the original 53 HTTP questions across 44 scenarios. Level scores were 7/7, 28/28, 51/51 and 24/24. No checked scenario failed. D9 requires a separate recording. Live results are pending.
 
-| Level | Local points |
-|---|---:|
-| 1 | 7/7 |
-| 2 | 28/28 |
-| 3 | 51/51 |
-| 4 | 24/24 |
+## Retrieval independent of answer generation
 
-## Retrieval independently of answers
+Run **python eval/measure.py**. Each [probe](eval/measure.py) identifies a deciding filename prefix and locator. A match needs both on the same result. Recall is the fraction found by each rank. MRR@5 gives zero to misses and averages reciprocal ranks. Raw uses BM25. Enhanced adds aliases, version and authority filters, and a 64-dimensional latent semantic reranker on the same index.
 
-Run `python eval/measure.py`. The [18 labeled questions](eval/measure.py) each specify a filename prefix and locator fragment. A hit requires both in the same result. The query never receives the target. Rank 6 means absent from the first five. These are development probes supplied with the update. They measure the ranked index separately from typed routes, SQL, arithmetic and answer correctness.
+| Source | n | Raw @1 | @3 | @5 | MRR@5 | Enhanced @1 | @3 | @5 | MRR@5 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Text PDF | 40 | 25.0% | 70.0% | 75.0% | 0.421 | 70.0% | 92.5% | 100.0% | 0.818 |
+| All | 58 | 43.1% | 77.6% | 81.0% | 0.563 | 70.7% | 93.1% | 100.0% | 0.823 |
+| Original | 18 | 66.7% | 77.8% | 77.8% | 0.704 | 88.9% | 94.4% | 100.0% | 0.931 |
+| Scan | 4 | 100.0% | 100.0% | 100.0% | 1.000 | 100.0% | 100.0% | 100.0% | 1.000 |
+| Image | 3 | 100.0% | 100.0% | 100.0% | 1.000 | 100.0% | 100.0% | 100.0% | 1.000 |
+| Audio | 2 | 100.0% | 100.0% | 100.0% | 1.000 | 100.0% | 100.0% | 100.0% | 1.000 |
+| Spreadsheet | 3 | 100.0% | 100.0% | 100.0% | 1.000 | 100.0% | 100.0% | 100.0% | 1.000 |
+| Word | 6 | 50.0% | 83.3% | 83.3% | 0.639 | 16.7% | 83.3% | 100.0% | 0.506 |
+| Added | 40 | 32.5% | 77.5% | 82.5% | 0.500 | 62.5% | 92.5% | 100.0% | 0.775 |
 
-| Source | n | BM25 @1 | BM25 @5 | Enhanced @1 | Enhanced @5 |
-|---|---:|---:|---:|---:|---:|
-| Text PDF | 6 | 0.0% | 33.3% | 83.3% | 100.0% |
-| Scan | 3 | 100% | 100% | 100% | 100% |
-| Image | 3 | 100% | 100% | 100% | 100% |
-| Audio | 2 | 100% | 100% | 100% | 100% |
-| Spreadsheet | 2 | 100% | 100% | 100% | 100% |
-| Word | 2 | 100% | 100% | 50% | 100% |
-| **All** | **18** | **66.7%** | **77.8%** | **88.9%** | **100%** |
+The first 18 probes are retained from the update. Another 40 exercise exclusions, dates, complaint timelines, survey rules and other operational language. These are development probes. The raw flatbed question missed manual 7.3 in five results and reached first place after expansion. The engine water question still returns P1 fourth. The original caller-verification prompt slipped from first to second. Both audio probes use one recording.
 
-Enhanced retrieval combines aliases, effective dates, authority filters and latent semantic reranking on the same index. The original update's enhanced search reached 17/18 at five. The flatbed reimbursement question missed manual 7.3 there. Linking flatbed to towing and reimbursement restored it to the top five. Raw BM25 also missed the lost RC question. The engine-water question still ranks P1 fourth and the caller-registration question now ranks SOP section 2 second instead of first. Both audio probes share one recording. Results on this small tuning set do not establish performance on unfamiliar cases.
-
-## Additional tests
-
-With the server active, run `.\.venv\Scripts\python.exe verify.py`. All 12 supplied update checks, 64 [desk tests](eval/test_desk.py) and 10 [workspace tests](eval/test_workspace.py) passed locally. The desk tests include 51 parameterized questions plus 13 focused tests. They cover new records, Hinglish, altered evidence in a temporary DATA_DIR, rejected access, dates, calculations, injection and memory isolation. The workspace suite checks authenticated projections, cross-customer detail denial, safe clause search and preview redaction. A first run caught a +91 contact mistaken for a twelve-digit ID and a test double with a conflicting SQLite parameter. Both were fixed.
-
-## One improvement measured
+## Changes measured
 
 | Change | Before | After | Kept |
 |---|---:|---:|---|
-| Update integration through final UI and engine changes, official points | 110/110 | 110/110 | Yes |
-| Enhanced retrieval, raw to reranked top-five hits | 14/18 | 18/18 | Yes |
-| Enhanced retrieval, update to final top-five hits | 17/18 | 18/18 | Yes |
+| Full application, official points | 110/110 | 110/110 | Yes |
+| Raw to enhanced search, hits in first five | 47/58 | 58/58 | Yes |
+| Update to final search on original 18 at five | 17/18 | 18/18 | Yes |
+| Independent reviewer questions before and after fixes | 75/104 | 103/104 | Yes |
 
-## Other measurements
+Claude Code independently measured 18/24 at five on its own retrieval probes before the final fixes. This was a separate set. The 104-question review rerun followed inspection of failures, so it measures regression repair and is no longer blind. One historical garage probe remained unresolved. The desk returned not_found for G-101 on 1 June 2026 because a November snapshot alone cannot establish June status. Review inputs and outputs stay local.
 
-The baseline median was 8 ms. The final local HTTP run measured **13 ms median and 198 ms maximum**. All 53 completed under 60 seconds. Timing includes local HTTP and excludes browser speech, indexing and cloud startup. The index reported 435 entries and two documents for review. Playwright tested desktop, laptop and mobile in both themes. An additional run on port 8191 exercised all 11 text demos and verified that six private paths returned 404. The conversation demo originally advanced before its first response arrived. The fix awaits that response before submitting the follow-up. Speech event tests use doubles. See [testing](TESTING.md) and [screenshots](screenshots/).
+## Local tests and performance
+
+Run **RUN_TESTS.bat** on the configured Windows laptop. All 94 additional checks passed, including 12 update checks, 64 desk tests, 10 access and projection tests and 8 regression tests. They exercise altered evidence in a temporary DATA_DIR, identities, injection, date boundaries, monetary rules, simulation and follow-ups. Chromium passed all six screen sizes across both themes and both densities. Speech callbacks were simulated. Hardware remains unverified.
+
+| Measurement | Median | P95 | Maximum |
+|---|---:|---:|---:|
+| Official requests, 53 | 11 ms | 29 ms | 106 ms |
+| 20 estimates with four client threads | 20.6 ms | 193.8 ms | 259.7 ms |
+| Search, 58 | 1.13 ms | 2.12 ms | 3.08 ms |
+| SQLite status lookup, 100 warm queries | 0.073 ms | 0.105 ms | 1.132 ms |
+
+Time to healthy service was 2.98 seconds. Evidence import and indexing in the separate benchmark took 1.284 seconds. Server working set was approximately 110 MiB. Local timings exclude cloud cold starts, speech and offline media review. See [tests](TESTING.md).

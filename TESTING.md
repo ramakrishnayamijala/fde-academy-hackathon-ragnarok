@@ -1,5 +1,7 @@
 # Verification
 
+On this laptop use `RUN_TESTS.bat`. It checks or starts the local server, runs the scorer self-test, verify.py, eight additional regression cases, browser scripts, the viewport matrix and performance probes. Windows launchers use local.py and the project's virtual environment. Set LANESURE_HEADLESS=1 to suppress browser opening. The browser suite needs the Chromium installation below.
+
 Run in PowerShell at the repository root with the server on port 8000.
 
 ```powershell

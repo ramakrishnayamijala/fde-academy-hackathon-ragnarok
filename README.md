@@ -44,6 +44,8 @@ flowchart LR
 
 ## Run locally
 
+On the prepared Windows laptop, double-click `START_LANESURE.bat`. Use `STOP_LANESURE.bat` to stop that server or `RUN_TESTS.bat` for the complete local suite. See [testing](TESTING.md) for browser dependencies. Alt+P toggles presentation and Alt+N starts a new conversation.
+
 Use 64-bit Python 3.12 in PowerShell from the repository root. Skip environment creation if already configured.
 
 ```powershell
@@ -59,11 +61,13 @@ Open http://127.0.0.1:8000/. In another terminal run `.\.venv\Scripts\python.exe
 | Local measurement | Result |
 |---|---|
 | [Official automated scenarios](LOCAL_SCORECARD.md) | 110/110 · 44/44 scenarios · 53 replies |
-| [Additional checks](TESTING.md) | 12 supplied update checks and 74 additional tests |
-| [Retrieval](EVALUATION.md) | 16/18 at rank one and 18/18 in the first five |
+| [Additional checks](TESTING.md) | 12 supplied update checks and 82 additional tests |
+| [Retrieval](EVALUATION.md) | 41/58 at rank one and 58/58 in the first five on development probes |
 | D9 | Browser events simulated. Hardware demonstration pending |
 
 ## Built with
+
+The participant supplied LaneSure-Update.zip, which included an existing FastAPI implementation, reviewed media extracts and evaluation scripts. That baseline already earned 110/110 locally. Subsequent work focused on generalization, verification, interface design, access-scoped views, retrieval and voice. Claude Code independently reviewed the local implementation. See [requirements audit](REQUIREMENTS_TRACEABILITY.md) and [limitations](KNOWN_LIMITATIONS.md).
 
 Python, FastAPI, Uvicorn, SQLite, PyMuPDF, python-docx, openpyxl, NumPy, native HTML/CSS/JavaScript and browser speech APIs. Local review uses RapidOCR and faster-whisper with tiny.en. Playwright runs browser checks. Codex integrated the supplied LaneSure update, implemented changes, ran checks and prepared documentation. No paid inference or hosted language model. Docker and Cloud Run configuration is included.
 

@@ -1,5 +1,7 @@
 # LaneSure AI architecture
 
+The optional preview path calls authority.py for conflicts based on the actual cited clauses. The workspace endpoints expose bounded record projections, version comparisons and a staff-only voluntary deductible simulation. Simulation uses an in-memory copy of the record with the same payout function. The editorial UI stores theme and density preferences locally. It does not persist conversations in browser storage.
+
 FastAPI serves one static client and read-only JSON endpoints. SQLite supplies individual facts. A local clause index supplies rules. The response writer computes or extracts an answer without calling a hosted model.
 
 ```mermaid
