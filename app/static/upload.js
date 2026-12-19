@@ -164,8 +164,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('drop').onclick=()=>$('picker').click()
   $('picker').onchange=e=>{addFiles([...e.target.files]);e.target.value=''}
   $('clearDocs').onclick=()=>{discardFiles();purgeReplies()}
-  for(const target of [$('files'),$('composer')]){
-    target.ondragover=e=>e.preventDefault()
-    target.ondrop=e=>{e.preventDefault();showFiles();addFiles([...e.dataTransfer.files])}
+  for(const target of [$('files'),document.querySelector('main')]){
+    target.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()}
+    target.ondrop=e=>{
+      if(!e.dataTransfer.files.length)return
+      e.preventDefault()
+      showFiles()
+      addFiles([...e.dataTransfer.files])
+    }
   }
 })

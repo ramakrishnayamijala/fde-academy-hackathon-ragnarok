@@ -1,13 +1,14 @@
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import uuid
+import base64, sys
 
-url = "http://127.0.0.1:8000"
+url = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:8000"
 root = Path("demo_documents")
 with sync_playwright() as w:
     browser = w.chromium.launch()
     p = browser.new_page(viewport={"width": 1366, "height": 868})
-    p.set_default_timeout(4500)
+    p.set_default_timeout(15000)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.goto(url)
@@ -23,10 +24,29 @@ with sync_playwright() as w:
         p.click("#send")
         expect(p.locator("article").last).to_contain_text(s)
 
+    expect(p.locator("#composer #attach:visible + #mic")).to_be_visible()
+    for target in ["#scroll", "#composer"]:
+        sample = root / "Sample_Garage_Repair_Estimate.pdf"
+        transfer = p.evaluate_handle(
+            """([name,data])=>{
+          const dt=new DataTransfer()
+          dt.items.add(new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],name,{type:'application/pdf'}))
+          return dt
+        }""",
+            [sample.name, base64.b64encode(sample.read_bytes()).decode()],
+        )
+        for event in ["dragover", "drop"]:
+            p.dispatch_event(target, event, {"dataTransfer": transfer})
+        expect(p.locator("#fileDetail")).to_contain_text(
+            "Repair estimate", timeout=15000
+        )
+        p.click("#clearDocs")
+        p.click("#closeFiles")
     p.click("#attach")
     put("Garage_Repair_Estimate")
     expect(p.locator("#fileDetail")).to_contain_text("Repair estimate")
     ask("What is the total repair estimate?", "25,600")
+    expect(p.locator("#activeDoc")).to_contain_text("Sample_Garage_Repair_Estimate.pdf")
     expect(p.locator("article").last).to_contain_text(
         "Sample_Garage_Repair_Estimate.pdf · Page 1"
     )
