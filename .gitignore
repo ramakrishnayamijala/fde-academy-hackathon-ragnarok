@@ -28,6 +28,7 @@ pip/
 claude_review/
 recordings/
 *.mp4
+!/presentation/LaneSure-AI-Ram-and-Bhargav.mp4
 *.webm
 *.mov
 *.mkv

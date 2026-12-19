@@ -5,22 +5,20 @@
 
 LaneSure AI helps customers and claims staff check motor insurance records, estimate payments and see the evidence for each decision.
 
-| Entry | Access |
+## Live application and project presentation
+
+**[Live Application](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app)** · **[Watch Project Presentation (8 minutes 12 seconds)](https://drive.google.com/file/d/1iBDfdEce7PRx9Bv0Up1LIqsHie7gXic8/view?usp=sharing)**
+
+**Ram and Bhargav** narrate the slides. [Download the MP4 backup](https://raw.githubusercontent.com/ramakrishnayamijala/fde-academy-hackathon-ragnarok/post-submission-final/presentation/LaneSure-AI-Ram-and-Bhargav.mp4) (24.7 MB).
+
+| Resource | Links |
 |---|---|
-| Live assistant and API | [Open LaneSure](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app) · [API documentation](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/docs) · [Health](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/health) |
-
-## Project Presentation
-
-Presented by **Ram and Bhargav**
-
-[Download PowerPoint Presentation](presentation/LaneSure_AI_RAGnarok_2026.pptx) · [View Presentation PDF](presentation/LaneSure_AI_RAGnarok_2026.pdf)
-
-| Submission | Details |
-|---|---|
-| Video walkthrough | Pending recording · [Nine-minute script](DEMO_SCRIPT.md) |
+| Slides | [Download PowerPoint Presentation](presentation/LaneSure_AI_RAGnarok_2026.pptx) · [View Presentation PDF](presentation/LaneSure_AI_RAGnarok_2026.pdf) |
+| Evaluation | [Live Evaluation Scorecard](SCORECARD.md) · **110/110** automated points across 44 scenarios and 53 questions |
+| API | [API Documentation](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/docs) · [Service health](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/health) |
 | Team | Ram ([@ramakrishnayamijala](https://github.com/ramakrishnayamijala)) and Bhargav Bonthapally ([@bhargav427b](https://github.com/bhargav427b)) · [Contributions](TEAM.md) |
 
-The screenshots show our latest local build. The live link still serves the previously scored revision.
+This post-submission branch keeps the live application's plum and champagne interface. It adds corrections for reporting deadlines, towing deductibles and approval status, plus improvements to upload feedback, voice playback and keyboard navigation. The live scorecard covers the previously deployed revision.
 
 ![LaneSure AI in Dark mode](screenshots/welcome-1366.png)
 
@@ -30,7 +28,6 @@ Use the status bar to switch between **Dark** and **Light**, or **Compact** and 
 
 [Claim timeline](screenshots/status-1366.png) · [Payment and evidence](screenshots/payment-1920.png) · [Voice workspace](screenshots/voice-1366.png) · [Claim Explorer](screenshots/explorer-1366.png) · [Policy Library](screenshots/library-1366.png) · [Mobile](screenshots/welcome-390.png)
 
-**[Live scorecard](SCORECARD.md) · 110/110 automated points** across 44 scenarios and 53 HTTP questions. D9 voice is evaluated separately in the recording.
 
 ## Try it
 
@@ -88,7 +85,7 @@ Open http://127.0.0.1:8000/. In another terminal run `.\.venv\Scripts\python.exe
 | [Live official automated scenarios](SCORECARD.md) · [Local](LOCAL_SCORECARD.md) | 110/110 · 44/44 scenarios · 53 replies |
 | [Additional checks](TESTING.md) | 102 local checks plus browser and upload tests |
 | [Retrieval](EVALUATION.md) | 41/58 at rank one and 58/58 in the first five on development probes |
-| D9 | Browser events simulated. Hardware demonstration pending |
+| D9 | We simulated browser voice events. The scorer's standard video note does not verify a physical microphone demonstration. D9 remains unverified. |
 
 ## Built with
 

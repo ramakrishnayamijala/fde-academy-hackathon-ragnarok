@@ -1,6 +1,6 @@
 # Evaluation · 19 December 2026
 
-Our presentation build scored **110/110** locally on all 53 requests with the original runner and scorer. We added targeted regression tests for reporting dates, towing deductibles and approval status after independent review. These cases are now tuned tests. The historical blind and live results below remain unchanged.
+The post-submission build scored **110/110** locally on all 53 requests with the original runner and scorer. All 78 tests in `test_desk`, `test_workspace` and `test_intents` passed. Browser checks covered both themes and densities, uploads and simulated voice events. We added targeted regression tests for reporting dates, towing deductibles and approval status after independent review. These cases are now tuned tests. The historical blind and live results below remain unchanged.
 
 ## Automated score
 
