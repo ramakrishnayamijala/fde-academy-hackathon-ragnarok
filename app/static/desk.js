@@ -24,7 +24,7 @@ function showEvidence(open){
 function summary(a){
   const box=el('div','','summaryBox')
   if(a.claim)box.append(el('strong',a.claim.number),el('span',a.claim.status+' · '+a.claim.wording))
-  if(a.claim?.start)box.append(el('span','Policy start · '+a.claim.start))
+  if(a.calculation)box.append(el('small','Estimated payable'),el('b',currency.format(a.calculation.payable)),el('span',a.authority+' approval'))
   return box
 }
 function sourceCard(r,index){
@@ -41,9 +41,6 @@ function sourceCard(r,index){
 }
 function showContext(a,index){
   const panel=$('contextBody')
-  const initial=index===undefined
-  $('sourceCount').textContent=a?.evidence?.length||''
-  document.body.classList.toggle('hasEvidence',!!a?.evidence?.length)
   panel.replaceChildren()
   if(!a?.evidence?.length){
     const box=el('div','','empty')
@@ -57,7 +54,7 @@ function showContext(a,index){
     index=special>=0?special:0
   }
   const controls=el('div','','sourceTools')
-  controls.append(el('h4','Source documents'),action('Expand all',e=>{
+  controls.append(el('h4','Supporting sources · '+a.evidence.length),action('Expand all',e=>{
     const expand=e.currentTarget.textContent==='Expand all'
     for(const d of panel.querySelectorAll('details'))d.open=expand
     e.currentTarget.textContent=expand?'Collapse all':'Expand all'
@@ -70,7 +67,6 @@ function showContext(a,index){
     panel.append(card)
   })
   panel.scrollTop=0
-  if(initial&&index>0)controls.after(panel.querySelector('#source-'+index))
 }
 function enrich(msg,a){
   showContext(a)
@@ -80,23 +76,16 @@ function enrich(msg,a){
     const {payable,compulsory,voluntary,depreciation=0}=a.calculation
     const total=payable+compulsory+voluntary+depreciation
     const box=el('div','','amount')
-    const lead=el('div','','amountLead')
-    const value=el('div'),review=el('div','','review')
-    value.append(el('small','Estimated payable'),el('b',currency.format(payable)))
-    review.append(el('small','Approval required'),el('strong',a.authority||'Human review'))
-    lead.append(value,review)
-    box.append(lead)
+    box.append(el('b',currency.format(payable)),el('small','Estimated payable · '+a.authority+' approval'))
     if(total&&payable&&!a.calculation.insured_value){
       const bar=el('div','','split')
       const portion=el('span')
       portion.style.width=100*payable/total+'%'
       bar.append(portion)
-      const deductions=depreciation+compulsory+voluntary
       bar.setAttribute('aria-hidden','true')
-      box.append(bar,el('small',currency.format(deductions)+' deducted · Depreciation and deductibles'))
+      box.append(bar,el('small','Net payment vs. '+currency.format(total-payable)+' depreciation and deductibles'))
     }
     msg.insertBefore(box,msg.querySelector('p'))
-    if(a.uploaded)box.before(el('div',a.answer.split('LaneSure record only.')[0]+' Estimate based on the LaneSure record only. Uploaded amounts do not change it.','conflict'))
   }
   if(a.claim&&a.value===a.claim.status){
     const timeline=el('div','','timeline')
@@ -108,7 +97,7 @@ function enrich(msg,a){
     if(a.stage)msg.append(el('p','Current stage · '+a.stage+'.'))
   }
   if(!a.evidence?.length)return
-  msg.append(el('strong','Evidence · '+a.evidence.length,'trail'))
+  msg.append(el('strong','Evidence trail'))
   const refs=el('div','','chips')
   a.evidence.forEach((r,i)=>{
     const chip=action((i+1)+' · '+(r.authority||r.type)+' · '+(r.locator||r.type).replace('database: ','').slice(0,24),()=>{
@@ -133,16 +122,7 @@ function enrich(msg,a){
   const calc=a.calculation
   const explanation=calc?(calc.insured_value?'Repairs exceeded the total loss threshold. Deductibles come off the insured value.':'Covered parts less depreciation, plus labour and eligible consumables, less both deductibles. Rounded to the nearest rupee.'):a.claim&&a.value===a.claim.status?'Current stage from the claim record. The timeline shows the workflow, not a dated event history.':rule?.excerpt||'The cited records support the answer. Only authorized fields are displayed.'
   why.append(el('p',explanation))
-  if(a.evidence.length>4){
-    refs.classList.add('short')
-    const more=action('Show '+(a.evidence.length-4)+' more',()=>{
-      const short=refs.classList.toggle('short')
-      more.textContent=short?'Show '+(a.evidence.length-4)+' more':'Show fewer'
-      more.setAttribute('aria-expanded',String(!short))
-    },'moreSources')
-    more.setAttribute('aria-expanded','false')
-    msg.append(refs,more,why)
-  }else msg.append(refs,why)
+  msg.append(refs,why)
 }
 function followups(msg,a){
   if(!a.claim){if(!a.refused)msg.append(action('Required documents',()=>sendText('What documents do I need to submit?')));return}
@@ -155,20 +135,17 @@ function followups(msg,a){
 function exitVoice(){
   $('voiceDesk').hidden=true
   document.body.classList.remove('voiceMode')
-  arrangeDesk()
 }
 function enterVoice(){
   if(narrow.matches)sidebar(false)
   $('voiceDesk').hidden=false
   document.body.classList.add('voiceMode')
-  arrangeDesk()
   $('orb').focus()
   voiceState($('state').textContent)
 }
 async function voiceState(name){
   $('audioState').textContent=name
   $('voiceState').textContent=name
-  $('voiceHint').textContent=({Ready:'Tap the microphone to ask a question.',Listening:'Speak now. Stop ends the session.',Transcribing:'Checking the transcript…',Processing:'Checking the records…',Speaking:'Playing the reply. Pause or stop below.',Paused:'Resume playback below.',Error:'Check the message by the composer.',Starting:'Allow microphone access if prompted.',Preparing:'Preparing speech…'})[name]||''
   $('orb').setAttribute('aria-label',name==='Listening'?'Finish speaking':name==='Speaking'||name==='Paused'?'Stop playback':'Start voice question')
   $('voiceInfo').textContent=$('language').value+' · '+$('rate').value+'×'+($('loop').checked?' · Hands-free':'')
   cancelAnimationFrame(frame)
