@@ -8,8 +8,19 @@ LaneSure AI helps customers and claims staff check motor insurance records, esti
 | Entry | Access |
 |---|---|
 | Live assistant and API | [Open LaneSure](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app) · [API documentation](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/docs) · [Health](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/health) |
+
+## Project Presentation
+
+Presented by **Ram and Bhargav**
+
+[Download PowerPoint Presentation](presentation/LaneSure_AI_RAGnarok_2026.pptx) · [View Presentation PDF](presentation/LaneSure_AI_RAGnarok_2026.pdf)
+
+| Submission | Details |
+|---|---|
 | Video walkthrough | Pending recording · [Nine-minute script](DEMO_SCRIPT.md) |
 | Team | Ram ([@ramakrishnayamijala](https://github.com/ramakrishnayamijala)) and Bhargav Bonthapally ([@bhargav427b](https://github.com/bhargav427b)) · [Contributions](TEAM.md) |
+
+The screenshots show our latest local build. The live link still serves the previously scored revision.
 
 ![LaneSure AI in Dark mode](screenshots/welcome-1366.png)
 

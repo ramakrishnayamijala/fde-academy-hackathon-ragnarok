@@ -54,11 +54,24 @@ function historyList(){
   for(const c of chats){
     const b=el('button','',c===current?'selected':'')
     b.append(icon('chat'),el('span',c.rows[0].question))
+    b.title=c.rows[0].question
+    if(c===current)b.setAttribute('aria-current','page')
     b.onclick=()=>openChat(c)
     nav.append(b)
   }
 }
+const composerFooter=document.querySelector('main footer')
+function arrangeDesk(){
+  const start=!$('intro').hidden&&!document.body.classList.contains('voiceMode')
+  document.body.classList.toggle('start',start)
+  if(start)$('starterTitle').before(composerFooter)
+  else document.querySelector('main').append(composerFooter)
+  $('q').rows=start?2:1
+  $('q').style.height=''
+}
 function openChat(c){
+  if(drawer.matches&&!$('context').hidden)showEvidence(false)
+  lastCitation=null
   if(current!==c)discardFiles()
   stopVoice()
   exitVoice()
@@ -72,6 +85,7 @@ function openChat(c){
   $('q').value=''
   $('messages').replaceChildren()
   $('intro').hidden=!!current.rows.length
+  arrangeDesk()
   for(const row of current.rows)render(row)
   historyList()
   if(narrow.matches)sidebar(false)
@@ -84,21 +98,26 @@ function reset(){
   $('account').textContent=$('role').selectedOptions[0].text
   $('roleLabel').textContent=$('role').selectedOptions[0].text
   const id=customer?'CL-26-0001847':'CL-26-0003895'
+  $('welcomeRole').textContent=customer?'Your motor insurance':'Motor claims  /  '+$('account').textContent
+  $('introHelp').textContent=customer?'Check your claim, see what could be payable or find the wording behind your cover.':'Trace a motor claim, estimate a payment or check the wording behind an answer.'
   $('samples').replaceChildren()
   for(const [symbol,title,question] of [
-    ['clock','Check Claim Status','What is the status of '+id+'?'],
-    ['calc','Calculate Payable Amount','What is payable on '+id+'?'],
-    ['book','Understand Policy Coverage','Does Nil Depreciation cover tyres?'],
-    ['case','Check Approval Authority','Who can approve '+id+'?'],
-    ['car','Find Cashless Garages','Is G-114 a cashless garage today?'],
-    ['clip','Upload and Analyze a Claim','Review files and compare evidence'],
-    ['mic','Talk to LaneSure AI','Speak in English or Hindi']
+    ['clock',customer?'Track my claim':'Claim progress','What is the status of '+id+'?'],
+    ['calc','Payment estimate','What is payable on '+id+'?'],
+    ['book','Policy coverage','Does Nil Depreciation cover tyres?'],
+    ['case','Approval authority','Who can approve '+id+'?'],
+    ['car','Cashless garages','Is G-114 a cashless garage today?'],
+    ['clip','Compare documents','Review files and compare evidence'],
+    ['mic','Ask by voice','Speak in English or Hindi']
   ]){
     const b=el('button'),s=el('span','','symbol'),copy=el('div',title)
     s.append(icon(symbol))
     copy.append(el('small',question))
     b.append(s,copy,icon('arrow'))
-    b.onclick=symbol==='clip'?showFiles:symbol==='mic'?enterVoice:()=>sendText(question)
+    b.onclick=symbol==='clip'?showFiles:symbol==='mic'?enterVoice:()=>{
+      if(uploadState.selected){$('notice').textContent='A document is selected. Choose Return to normal chat before using a sample question.';showFiles();return}
+      sendText(question)
+    }
     $('samples').append(b)
   }
 }
@@ -108,12 +127,19 @@ $('role').onchange=()=>{$('uid').value=users[$('role').value];reset()}
 function render({question,answer:a,ms}){
   const msg=el('article')
   $('messages').append(el('div',question,'user'),msg)
-  if(!a){msg.textContent='Checking evidence…';return msg}
+  if(!a){msg.textContent='Checking evidence…';msg.classList.add('pending');return msg}
   msg.classList.toggle('denied',a.refused)
-  msg.append(el('strong',a.refused?'Access restricted':a.value==='not_found'?'Evidence unavailable':a.calculation?'Payable estimate':'LaneSure AI'))
+  msg.append(el('strong',a.refused?'Access restricted':a.value==='not_found'?'Evidence unavailable':a.calculation?'Claim assessment':'LaneSure AI'))
   if(a.claim){
     const tags=el('div','','tags')
-    for(const t of [a.claim.number,a.claim.status,'Wording '+a.claim.wording])tags.append(el('span',t))
+    const ref=action(a.claim.number,async()=>{
+      try{await navigator.clipboard.writeText(a.claim.number);ref.textContent='Copied';setTimeout(()=>ref.textContent=a.claim.number,1400)}
+      catch{ref.textContent=a.claim.number;window.getSelection().selectAllChildren(ref)}
+    },'reference')
+    ref.title='Copy claim reference'
+    ref.setAttribute('aria-label','Copy '+a.claim.number)
+    ref.append(icon('copy'))
+    tags.append(ref,el('span',a.claim.status),el('span','Wording '+a.claim.wording))
     msg.append(tags)
   }
   const display=a.answer.replace(/₹\s*(\d[\d,]*(?:\.\d+)?)/g,(_,n)=>currency.format(Number(n.replaceAll(',',''))))
@@ -123,7 +149,8 @@ function render({question,answer:a,ms}){
   if(a.calculation){
     const table=el('details')
     table.append(el('summary','Calculation details'))
-    table.open=innerHeight>=900
+    table.className='calculation'
+    table.open=innerWidth>=930
     const labels={repair_estimate:'Garage estimate (before exclusions)',insured_value:'Insured value',parts:'Covered parts',depreciation:'Depreciation',labour:'Labour',consumables:'Covered consumables',compulsory:'Compulsory deductible',voluntary:'Voluntary deductible',payable:'Estimated payable'}
     for(const [key,label] of Object.entries(labels)){
       const num=a.calculation[key]
@@ -133,7 +160,11 @@ function render({question,answer:a,ms}){
       row.append(el('span',currency.format(num*sign||0)))
       table.append(row)
     }
-    msg.append(table)
+    const narrative=msg.querySelector('p')
+    const full=el('details','','narrative')
+    full.append(el('summary','Full answer'),narrative)
+    msg.querySelector('.amount').after(table)
+    msg.append(full)
   }
   if(a.sources.length){
     const d=el('details'),list=el('ul')
@@ -162,7 +193,12 @@ function loading(value){
 async function submit(){
   const question=$('q').value.trim()
   const user={id:$('uid').value.trim().toUpperCase(),role:$('role').value}
-  if(!question||!user.id||busy)return
+  if(busy)return
+  if(!question||!user.id){
+    $('notice').textContent=!user.id?'Enter a valid demo ID in the sidebar.':'Enter a question or select a suggested action.'
+    if(!user.id){sidebar(true);$('uid').focus()}else $('q').focus()
+    return
+  }
   const voice=dictated
   dictated=false
   stopVoice(!voice)
@@ -171,6 +207,7 @@ async function submit(){
   loading(true)
   state('Processing')
   $('intro').hidden=true
+  arrangeDesk()
   $('q').value=''
   const row={question},msg=render(row)
   $('scroll').scrollTop=$('scroll').scrollHeight
@@ -188,18 +225,25 @@ async function submit(){
     msg.previousElementSibling.remove()
     msg.remove()
     const result=render(row)
-    result.scrollIntoView({block:'start'})
+    result.previousElementSibling.scrollIntoView({block:'start'})
+    if(!voice&&!narrow.matches)$('q').focus({preventScroll:true})
     state('Ready')
     if(voice)speak(row.answer.answer,true)
   }catch{
     if(request!==controller)return
-    msg.textContent='Could not load an answer.'
+    msg.textContent='No answer received. Your question is back in the composer.'
+    msg.append(action('Try again',()=>sendText(question)))
     $('q').value=question
     fail('Check the connection and try again.')
   }finally{
     clearTimeout(timeout)
     if(request===controller)loading(false)
   }
+}
+$('q').oninput=()=>{
+  const field=$('q')
+  field.style.height='auto'
+  field.style.height=Math.min(132,field.scrollHeight+2)+'px'
 }
 $('send').onclick=submit
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}}

@@ -26,6 +26,7 @@ function discardFiles(){
   $('activeDoc').hidden=true
   $('activeDoc').textContent=''
   $('picker').value=''
+  $('drop').disabled=false
   for(const id of ['fileList','fileDetail','fileStatus'])$(id).replaceChildren()
 }
 function showFiles(){
@@ -57,8 +58,8 @@ function paintFiles(){
   }
   for(const f of s.failed){
     const row=el('div','','docActions')
-    const remove=()=>{s.failed=s.failed.filter(x=>x!==f);paintFiles()}
-    row.append(el('span',f.name+' · Failed'),action('Retry',()=>{remove();addFiles([f])}),action('Remove',remove))
+    const remove=()=>{s.failed=s.failed.filter(x=>x!==f);s.reasons?.delete(f);paintFiles()}
+    row.append(el('span',f.name+' · '+(s.reasons?.get(f)||'Failed'),'failure'),action('Retry',()=>{remove();addFiles([f])}),action('Remove',remove))
     list.append(row)
   }
   const d=s.docs.find(f=>f.id===s.selected)
@@ -66,6 +67,7 @@ function paintFiles(){
   $('activeDoc').textContent='Asking about '+d.name+' · Manage'
   const r=d.review
   detail.append(el('h3',d.kind),el('strong',r.status))
+  if(!r.linked&&d.scope)detail.append(el('p','An accessible claim number is needed to verify policy terms and estimate payment.'))
   if(r.reason)detail.append(el('p',r.reason))
   const actions=el('div','','docActions')
   const askFile=q=>{$('files').close();sendText(q)}
@@ -89,7 +91,10 @@ function paintFiles(){
     const table=el('table')
     for(const cells of [['Field','Selected','Compared with','Finding'],...r.differences.map(([k,a,b,n])=>[k,a,b+' · '+n,a===b?'Match':'Conflicting information'])]){
       const row=table.insertRow()
-      for(const v of cells)row.insertCell().textContent=v
+      for(const v of cells){
+        if(row.rowIndex===0){const th=el('th',v);th.scope='col';row.append(th)}
+        else row.insertCell().textContent=v
+      }
     }
     detail.append(table)
   }
@@ -137,11 +142,13 @@ async function addFiles(files){
     s.timer=setTimeout(()=>{if(uploadState===s){discardFiles();purgeReplies();$('fileStatus').textContent='Files expired.'}},900000)
   }
   s.busy=true
+  $('drop').disabled=true
+  let done=0
   const status=$('fileStatus')
   for(const f of files){
     if(s!==uploadState)return
     if(s.docs.length+s.failed.length>=5){status.textContent='Five files maximum.';break}
-    status.textContent='Extracting '+f.name+'…'
+    status.textContent='Extracting '+(++done)+' of '+files.length+' · '+f.name+'…'
     try{
       if(f.size>10485760)throw Error('File exceeds 10 MB.')
       const d=await fileData('upload',f)
@@ -153,10 +160,13 @@ async function addFiles(files){
       if(s!==uploadState)return
       status.textContent=e.message
       s.failed.push(f)
+      s.reasons??=new Map()
+      s.reasons.set(f,'Failed · '+e.message)
     }
     paintFiles()
   }
   s.busy=false
+  $('drop').disabled=false
 }
 document.addEventListener('DOMContentLoaded',()=>{
   $('documents').onclick=$('attach').onclick=$('activeDoc').onclick=showFiles

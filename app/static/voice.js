@@ -7,7 +7,7 @@ function state(name,message=''){
   voiceState(name)
   $('state').textContent=name
   $('notice').textContent=message
-  $('stop').hidden=!['Listening','Transcribing','Speaking'].includes(name)
+  $('stop').hidden=!['Starting','Listening','Transcribing','Preparing','Speaking','Paused'].includes(name)
 }
 function stopVoice(end=true){
   clearTimeout(resumeTimer)
@@ -92,7 +92,15 @@ function speak(text,automatic=false,localOnly=!!uploadState.selected){
     if(automatic)resume()
   }
   u.onerror=()=>{if(utterance===u)fail('Speech failed. Choose another voice or read the reply above.')}
-  state('Speaking')
+  u.onstart=()=>{if(utterance===u)state('Speaking')}
+  u.onpause=()=>{if(utterance===u){clearTimeout(speechTimer);state('Paused')}}
+  u.onresume=()=>{
+    if(utterance!==u)return
+    state('Speaking')
+    clearTimeout(speechTimer)
+    speechTimer=setTimeout(()=>{if(utterance===u)fail('Speech timed out. Try another voice.')},90000)
+  }
+  state('Preparing')
   speechTimer=setTimeout(()=>{if(utterance===u)fail('Voice timed out. Try another voice.')},90000)
   try{synth.speak(u)}catch{fail('Speech output unavailable.')}
 }
@@ -107,7 +115,8 @@ function listen(){
   r.interimResults=true
   r.maxAlternatives=2
   let final='',ambiguous=false
-  state('Listening')
+  state('Starting')
+  r.onstart=()=>{if(r===rec)state('Listening')}
   r.onresult=e=>{
     if(r!==rec)return
     state('Transcribing')

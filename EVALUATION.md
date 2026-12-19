@@ -1,5 +1,7 @@
 # Evaluation · 19 December 2026
 
+Our presentation build scored **110/110** locally on all 53 requests with the original runner and scorer. We added targeted regression tests for reporting dates, towing deductibles and approval status after independent review. These cases are now tuned tests. The historical blind and live results below remain unchanged.
+
 ## Automated score
 
 [Local scorecard](LOCAL_SCORECARD.md) · **110/110** on the original 53 HTTP questions across 44 scenarios. Level scores were 7/7, 28/28, 51/51 and 24/24. No checked scenario failed. D9 requires a separate recording. The [live scorecard](SCORECARD.md) also records **110/110**. On 19 December we ran the unmodified tools/runner.py against [the public endpoint](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/ask) with scenarios/questions.jsonl. All 53 requests returned in 12 seconds on revision `fde-academy-hackathon-ragnarok-00004-kww`. The original tools/score.py marked 44/44 scenarios handled. Public Chromium checks verified the payment breakdown, citations, synthetic PDF upload and deletion, and simulated voice events. D9 still requires physical audio.

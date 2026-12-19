@@ -34,6 +34,12 @@ for(const [id,side,min] of [['side','left',220],['context','right',270]]){
   grip.tabIndex=0
   grip.title='Resize '+side+' panel with drag or arrow keys'
   grip.setAttribute('role','separator')
+  grip.setAttribute('aria-label','Resize '+(id==='side'?'navigation':'evidence'))
+  function describeWidth(){
+    grip.setAttribute('aria-valuemin',min)
+    grip.setAttribute('aria-valuemax',Math.max(min,Math.floor(innerWidth*.29),panel.offsetWidth))
+    grip.setAttribute('aria-valuenow',Math.max(min,panel.offsetWidth))
+  }
   grip.setAttribute('aria-orientation','vertical')
   function resize(w){
     const width=Math.min(Math.max(w,min),Math.floor(innerWidth*.29))
@@ -44,6 +50,7 @@ for(const [id,side,min] of [['side','left',220],['context','right',270]]){
   grip.onpointermove=e=>{if(grip.hasPointerCapture(e.pointerId))resize(id==='side'?e.clientX:innerWidth-e.clientX)}
   grip.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))resize(panel.offsetWidth+((e.key==='ArrowRight')===(id==='side')?12:-12))}
   panel.append(grip)
+  new ResizeObserver(describeWidth).observe(panel)
 }
 async function health(){
   let ok=false
@@ -133,9 +140,13 @@ function assess(msg,a,ms){
   }))
 }
 const pause=action('Pause',()=>{
-  if(synth.paused){synth.resume();pause.textContent='Pause'}
-  else{synth.pause();pause.textContent='Resume'}
+  if(synth.paused||document.body.dataset.state==='Paused')synth.resume()
+  else synth.pause()
 })
 $('stop').after(pause)
 pause.hidden=true
-new MutationObserver(()=>{pause.hidden=document.body.dataset.state!=='Speaking';if(pause.hidden)pause.textContent='Pause'}).observe(document.body,{attributes:true,attributeFilter:['data-state']})
+new MutationObserver(()=>{
+  const status=document.body.dataset.state
+  pause.hidden=!['Speaking','Paused'].includes(status)
+  pause.textContent=status==='Paused'?'Resume':'Pause'
+}).observe(document.body,{attributes:true,attributeFilter:['data-state']})

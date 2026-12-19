@@ -58,8 +58,8 @@ with sync_playwright() as w:
         snap("voice-settings")
         p.click("#done")
         p.add_init_script("""window.SpeechRecognition=class {
-          start(){window.fake=this} abort(){} stop(){this.onend()}
-        };window.speechSynthesis.speak=u=>window.lastSpeech=u""")
+          start(){window.fake=this;this.onstart()} abort(){} stop(){this.onend()}
+        };window.speechSynthesis.speak=u=>{window.lastSpeech=u;u.onstart()}""")
         p.reload()
         assert (
             p.evaluate("spoken('₹1,09,200')")
@@ -98,6 +98,10 @@ with sync_playwright() as w:
         assert p.evaluate(
             "fake.lang==='hi-IN' && !rec && lastSpeech.text.includes('one lakh')"
         )
+        p.evaluate("lastSpeech.onpause()")
+        assert p.inner_text("#state") == "Paused"
+        p.evaluate("lastSpeech.onresume()")
+        assert p.inner_text("#state") == "Speaking"
         p.evaluate("lastSpeech.onend()")
         p.wait_for_selector("body[data-state=Listening]")
         p.click("#stop")

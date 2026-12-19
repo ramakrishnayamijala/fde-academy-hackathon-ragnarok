@@ -40,4 +40,4 @@ File extracts live in a temporary room tied to a random token and demo identity.
 
 ## 6. Keep appearance controls in the status bar
 
-We recovered the plum and champagne interface from the earlier design. The dark workspace emphasizes the cited evidence and settlement amount, while light mode supports bright rooms. Compact density brings more calculations into view. Comfortable density gives controls more space. Two independent preferences increase the number of layouts we test, so we verify all four combinations at six viewport sizes.
+We use the presentation’s midnight navy, turquoise and gold with Georgia for financial figures and Segoe UI for controls. The dark workspace emphasizes the cited evidence and settlement amount, while light mode supports bright rooms. Compact density brings more calculations into view. Comfortable density gives controls more space. Two independent preferences increase the number of layouts we test, so we verify all four combinations at six viewport sizes.

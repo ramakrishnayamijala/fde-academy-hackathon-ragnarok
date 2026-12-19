@@ -102,6 +102,20 @@ def siu(cid):
     return missing()
 
 
+def timing_check(q):
+    """Separate an actual notice from questions about the allowed period."""
+    return (
+        re.search(r"\b(?:report|intimat|notif)\w*", q)
+        and re.search(
+            r"\b(?:on time|in time|timely|late|delay\w*|met|meet|miss\w*|"
+            r"(?:within|before|after|past) (?:the |its |our |a )?"
+            r"(?:allowed |reporting |required |prescribed )?(?:deadline|window|period|limit|time))\b",
+            q,
+        )
+        and not re.search(r"\b(?:how (?:long|soon|many)|what is|what's)\b", q)
+    )
+
+
 def by_claim(db, c, user, q, delegate):
     cid = c["claim_no"]
     manager = user.role == "claims_manager"
@@ -158,7 +172,7 @@ def by_claim(db, c, user, q, delegate):
             r"\b(?:coverage|covered|does .*cover|reporting window|how soon|how long .*report|notification deadline)\b",
             q,
         )
-        and not re.search(r"report|intimat|notify", q)
+        and not re.search(r"report|intimat|notif", q)
     ):
         if re.search(r"\b(?:my|this|actual)\b", q):
             return reply(
@@ -182,8 +196,9 @@ def by_claim(db, c, user, q, delegate):
         )
     if (
         not delegate
-        and re.search("deadline|how soon|how long|time limit", q)
-        and re.search("report|intimat|notify", q)
+        and not timing_check(q)
+        and re.search("deadline|how soon|how long|time limit|reporting window|how many (?:hours|days)", q)
+        and re.search("report|intimat|notif", q)
     ):
         if c["cause"].startswith("flood") and c["loss_city"] in (
             "Pune",
@@ -333,7 +348,7 @@ def by_claim(db, c, user, q, delegate):
         return reply(
             "The customer reported the loss at around " + clock + ".", clock, ref
         )
-    if re.search(r"intimat|on time|late|report|timely", q):
+    if timing_check(q) or re.search(r"intimat|on time|late|report|timely", q):
         loss = when(c["loss_date"])
         gap = (when(c["intimation_date"]) - loss).days
         rule, r = get(version(when(c["start_date"])), "F1")
@@ -348,9 +363,16 @@ def by_claim(db, c, user, q, delegate):
             text, ref = media["41", ""]
             limit = int(re.search(r"within (\d+)", text)[1])
             refs.insert(0, ref)
-        ok = 0 <= gap <= limit
+        if gap < 0:
+            return reply("The notice predates the loss. Please verify the dates.", None, *refs)
+        asks_late = re.search(
+            r"\b(?:late|delay\w*|miss\w*|(?:after|past) (?:the )?(?:reporting )?deadline)\b", q
+        )
+        ok = gap > limit if asks_late else gap <= limit
+        elapsed = "same day" if gap == 0 else f"{gap} day{'s' if gap != 1 else ''} later"
         return reply(
-            f'{"Yes" if ok else "No"}. Reported after {gap} days. Applicable window {limit:g} days.',
+            f'{"Yes" if ok else "No"}. Loss on {loss}, reported on {c["intimation_date"]} '
+            f"({elapsed}). Applicable window {limit:g} days.",
             "yes" if ok else "no",
             *refs,
         )
@@ -413,6 +435,15 @@ def public(q, day):
             "LaneSure’s supplied motor wording does not establish that rule."
         )
     if re.search(r"\btow|flatbed|haul|could not be driven|breakdown truck", q):
+        if re.search(r"\b(?:deduct\w*|excess)\b", q) and not re.search(
+            r"\b(?:limit|cap|maximum|how much)\b", q
+        ):
+            clause, ref = get("16", "7.2")
+            if re.search(r"\b(?:without (?:any |a )?|no )deductible|deductible (?:does not apply|is waived)", clause, re.I):
+                return reply("No. " + clause, "no", ref)
+            if re.search(r"\b(?:subject to (?:a |the )?deductible|deductible (?:applies|is deducted))", clause, re.I):
+                return reply("Yes. " + clause, "yes", ref)
+            return reply(clause, None, ref)
         val, metro, refs = towing(q)
         area = "Metro City" if metro else "outside a Metro City"
         return reply(
@@ -633,7 +664,9 @@ def route(db, req):
         q,
     )
     q = re.sub(r"\b(?:notified|notifying|notifies)\b", "notify", q)
-    if re.search(r"\bclaim\b.*\b(?:moving|progressing|advancing)\b", q):
+    if re.search(r"\bclaim\b.*\b(?:moving|progressing|advancing)\b", q) or re.search(
+        r"^(?:has|is|was)\s+(?:(?:my|the|this|that) claim(?:\s+cl-[\d-]+)?|cl-[\d-]+|it)\s+(?:been |already )?approved(?: yet)?[?.! ]*$", q
+    ):
         q += " status"
     q = re.sub(
         r"kitna\s+(?:paisa|paisa bhi|payment|amount)\s+milega", "kitna milega", q
@@ -780,6 +813,10 @@ def route(db, req):
             q = prev["question"]
             if prev.get("claim"):
                 ids.add(prev["claim"])
+    if not (ids or pol or garages) and timing_check(q):
+        if not prev.get("claim"):
+            return reply("Which claim number should I check?")
+        ids.add(prev["claim"])
     if not (ids or pol or garages) and re.search(
         r"\bit\b|\bthat\b|this claim|^and |^what about|^who |^how much|^how long|^aur |^does |^is it",
         q,

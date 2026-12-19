@@ -8,7 +8,7 @@
 <script defer src="/static/upload.js"></script>
 <script defer src="/static/desk.js"></script>
 <script defer src="/static/voice.js"></script><script defer src="/static/chat.js"></script>
-<link rel="stylesheet" href="/static/editorial.css"><script defer src="/static/editorial.js"></script></head><body>
+<link rel="stylesheet" href="/static/editorial.css"><link rel="stylesheet" href="/static/workspace.css"><script defer src="/static/editorial.js"></script></head><body>
 <aside id="side">
 <div class="brand"><svg viewBox="0 0 40 44" width="38" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none"><path d="M34 8 20 2 5 8v11q0 13 15 22 15-9 15-22"/><path d="m2 15 13 1 5 9L38 6 20 33 11 20Z" fill="currentColor"/></svg>LaneSure <span>AI</span></div>
 <button id="new" data-icon="plus">New conversation</button>
@@ -20,7 +20,7 @@
 <button id="talk" data-icon="mic">Voice Assistant</button>
 <button id="demos" data-icon="grid">Demo Examples</button>
 </div>
-<h3>Recent chats</h3><nav id="history"></nav>
+<h3>Recent conversations</h3><nav id="history" aria-label="Recent conversations"></nav>
 <div class="asideFoot"><button id="settings" data-icon="adjust">Voice settings</button>
 <div class="note"><i></i> Demo profile · Read only</div>
 <div class="profile"><select aria-label="Demo role" id="role"><option value="claims_executive">Claims executive</option><option value="claims_manager">Claims manager</option><option value="customer">Customer</option></select>
@@ -29,30 +29,31 @@
 <button id="shade" aria-label="Close navigation"></button>
 <main>
 <header><button id="menu" aria-controls="side" aria-label="Toggle navigation" data-icon="menu"></button>
-<strong>Intelligent Claims Assistant</strong>
+<strong>Claims Assistant</strong>
 <span id="roleLabel"></span>
 <button id="present" title="Presentation mode (Alt+P)">Present</button>
 <button id="evidenceToggle" aria-label="Toggle evidence" data-icon="panel" title="Toggle evidence"></button></header>
 <section id="voiceDesk" hidden><button id="orb" aria-label="Start voice question" data-icon="mic"></button>
-<div><strong id="voiceState">Ready</strong><canvas id="meter" width="184" height="30"></canvas><small id="voiceInfo"></small></div>
+<div><strong id="voiceState" role="status">Ready</strong><span id="voiceHint"></span><canvas id="meter" width="184" height="30"></canvas><small id="voiceInfo"></small></div>
 <div><button id="configure" data-icon="adjust">Controls</button><button id="exit">Exit voice</button></div>
 </section>
 <div id="scroll">
 <section id="intro">
-<div class="mark" data-icon="spark"></div>
-<h1>How can I help with <em>your claim today?</em></h1>
-<p>Ask about claim status, coverage, settlements and policy conditions.</p>
+<div class="eyebrow" id="welcomeRole"></div>
+<h1>What would you like to <em>check?</em></h1>
+<p id="introHelp">Trace a motor claim, estimate a payment or check the policy wording behind an answer.</p>
+<div id="starterTitle"><strong>Try a question</strong><span>Uses synthetic records</span></div>
 <div id="samples"></div>
-<button id="tryDemo" data-icon="grid">Explore demo examples</button>
+<button id="tryDemo" data-icon="grid">Guided examples</button>
 </section>
 <section id="messages" aria-live="polite"></section>
 </div>
 <footer><div id="composer">
 <div id="notice" role="alert"></div>
 <button id="activeDoc" hidden></button>
-<textarea id="q" rows="2" maxlength="1600" aria-label="Question" placeholder="Ask about a claim, policy or garage…"></textarea>
+<textarea id="q" rows="1" maxlength="1600" aria-label="Question" placeholder="Enter a claim number or ask a question…"></textarea>
 <div class="tools">
-<button id="attach" data-icon="clip" title="Attach documents" aria-label="Attach documents"></button>
+<button id="attach" data-icon="clip" title="Attach documents" aria-label="Attach documents">Attach</button>
 <button id="mic" aria-label="Speak" title="Speak" data-icon="mic"></button>
 <div class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
 <span id="state" role="status">Ready</span>
@@ -61,23 +62,23 @@
 <button id="mute" aria-label="Mute speech" title="Mute speech" data-icon="sound"></button>
 <button id="send" aria-label="Send question" data-icon="send"></button>
 </div></div>
-<small>18 Dec 2026 · Estimates require human approval. Use synthetic details only.</small></footer>
+<small>Estimates require human approval. Use synthetic details only.</small></footer>
 </main>
-<section id="context" aria-label="Supporting evidence">
-<div class="contextTitle"><strong>Evidence</strong><button id="closeEvidence" aria-label="Close evidence" data-icon="close"></button></div>
-<div id="contextBody"></div></section>
-<dialog id="explorer"><div class="contextTitle"><h2 id="viewTitle"></h2><button id="closeView" aria-label="Close window" data-icon="close"></button></div>
+<section id="context" aria-label="Supporting evidence" tabindex="-1">
+<div class="contextTitle"><strong>Evidence <span id="sourceCount"></span></strong><button id="closeEvidence" aria-label="Close evidence" data-icon="close"></button></div>
+<div id="contextBody" tabindex="-1"></div></section>
+<dialog id="explorer" aria-labelledby="viewTitle"><div class="contextTitle"><h2 id="viewTitle"></h2><button id="closeView" aria-label="Close window" data-icon="close"></button></div>
 <form id="filter"><input id="term" type="search" maxlength="100" aria-label="Search"><select id="category" aria-label="Filter"></select><button>Search</button></form>
-<div id="results"></div><div id="pager"></div></dialog>
-<dialog id="files">
+<div id="results" aria-live="polite"></div><div id="pager"></div></dialog>
+<dialog id="files" aria-label="Document Analysis">
 <div class="contextTitle"><h2>Document Analysis</h2><button id="closeFiles" aria-label="Close documents" data-icon="close"></button></div>
-<button id="drop">Browse or drop claim files here</button>
+<button id="drop">Browse files or drop them here</button>
 <input id="picker" type="file" multiple hidden accept=".pdf,.png,.jpeg,.jpg,.docx,.xlsx,.txt,.csv,.wav">
-<small>Synthetic data only · 5 files · 10 MB each · 15 min · PDF, images, Office, CSV, TXT and local WAV</small>
+<small>Synthetic files only · Up to 5 files, 10 MB each · Expires after 15 minutes.<br>PDF, DOCX, XLSX, CSV and TXT. Images, scanned PDFs and WAV require local extraction tools.</small>
 <div class="docActions"><a href="/samples.zip" download>Download Sample Documents</a><button id="clearDocs">Clear all</button></div>
 <div id="fileStatus" role="status"></div><div id="fileList"></div><div id="fileDetail"></div>
 </dialog>
-<dialog id="prefs"><form method="dialog">
+<dialog id="prefs" aria-label="Voice settings"><form method="dialog">
 <h2>Voice settings</h2>
 <label>Recognition language<select id="language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi (India)</option></select></label>
 <label>Speaking voice<select id="voice"></select></label>
@@ -86,4 +87,4 @@
 <label><input id="loop" type="checkbox"> Continue listening after each reply</label>
 <p>Tap the mic to begin. Stop ends continuous mode. Your browser may send audio to its speech service. Replies are in English.</p>
 <button id="done">Done</button></form></dialog>
-<div id="bar"><div><span id="connection" role="status">Checking</span><span class="optional">Read only · <span id="account"></span></span></div><div class="middle"><span id="duration"></span><span id="topic">New conversation</span> · 18 Dec 2026</div><div><span id="audioState">Ready</span><button class="appearance" id="theme" aria-label="Dark theme" aria-pressed="true"><span>Dark</span></button><button class="appearance" id="density" aria-label="Compact density" aria-pressed="false"><span>Comfortable</span></button><button id="voiceSettings" aria-label="Open voice settings" title="Voice settings"></button></div></div></body></html>
+<div id="bar"><div><span id="connection" role="status">Checking</span><span class="optional">Read only · <span id="account"></span></span></div><div class="middle"><span id="duration"></span><span id="topic">New conversation</span> · Records as of 18 Dec 2026</div><div><span id="audioState">Ready</span><button class="appearance" id="theme" aria-label="Dark theme" aria-pressed="true"><span>Dark</span></button><button class="appearance" id="density" aria-label="Compact density" aria-pressed="false"><span>Comfortable</span></button><button id="voiceSettings" aria-label="Open voice settings" title="Voice settings"></button></div></div></body></html>

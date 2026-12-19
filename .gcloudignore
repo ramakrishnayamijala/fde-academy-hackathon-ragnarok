@@ -3,6 +3,7 @@
 claude_review/
 #!include:.gitignore
 screenshots/
+presentation/
 hackathon/
 scenarios/
 tools/
