@@ -3,7 +3,7 @@
 | Participant | GitHub | Verified activity |
 |---|---|---|
 | Ram | [@ramakrishnayamijala](https://github.com/ramakrishnayamijala) | Repository owner. Configured GitHub and Cloud access, invited Bhargav and authorized the release. |
-| Bhargav Bonthapally | [@bhargav427b](https://github.com/bhargav427b) | Team member invited to collaborate. Individual implementation contributions are unconfirmed. |
+| Bhargav Bonthapally | [@bhargav427b](https://github.com/bhargav427b) | Confirmed repository collaborator. Individual implementation contributions are unconfirmed. |
 
 ## Project milestones
 
