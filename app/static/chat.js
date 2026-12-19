@@ -58,6 +58,7 @@ function openChat(c){
   stopVoice()
   exitVoice()
   showContext()
+  window.statusLine?.()
   request?.abort()
   request=null
   dictated=false
@@ -75,6 +76,7 @@ function reset(){
   chats=[]
   openChat()
   const customer=$('role').value==='customer'
+  $('account').textContent=$('role').selectedOptions[0].text
   $('roleLabel').textContent=$('role').selectedOptions[0].text
   const id=customer?'CL-26-0001847':'CL-26-0003895'
   $('samples').replaceChildren()
@@ -97,7 +99,7 @@ function reset(){
 $('new').onclick=()=>{openChat();$('q').focus()}
 $('uid').oninput=reset
 $('role').onchange=()=>{$('uid').value=users[$('role').value];reset()}
-function render({question,answer:a}){
+function render({question,answer:a,ms}){
   const msg=el('article')
   $('messages').append(el('div',question,'user'),msg)
   if(!a){msg.textContent='Checking evidence…';return msg}
@@ -111,6 +113,7 @@ function render({question,answer:a}){
   const display=a.answer.replace(/₹\s*(\d[\d,]*(?:\.\d+)?)/g,(_,n)=>currency.format(Number(n.replaceAll(',',''))))
   msg.append(el('p',display))
   enrich(msg,a)
+  assess(msg,a,ms)
   if(a.calculation){
     const table=el('details')
     table.append(el('summary','Calculation details'))
@@ -166,10 +169,12 @@ async function submit(){
   const row={question},msg=render(row)
   $('scroll').scrollTop=$('scroll').scrollHeight
   try{
+    const start=performance.now()
     const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,user,previews:true,conversation_id:current.id}),signal:controller.signal})
     if(!res.ok)throw Error()
     row.answer=await res.json()
     if(request!==controller)return
+    row.ms=Math.round(performance.now()-start)
     current.rows.push(row)
     chats=[current,...chats.filter(c=>c!==current)].slice(0,25)
     historyList()

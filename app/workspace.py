@@ -13,6 +13,7 @@ class User(BaseModel):
 
 
 class Browse(BaseModel):
+    deductible: int | None = Field(None, ge=0, le=10000000)
     user: User
     query: str = Field("", max_length=100)
     category: str = Field("", max_length=30)
@@ -111,6 +112,9 @@ def attach(ans, u):
     if ans["refused"]:
         return ans
     case = ans.get("claim", {}).get("number")
+    from authority import differences
+
+    ans["conflicts"] = differences(ans["sources"])
     if case and ans.get("value") == ans["claim"]["status"]:
         rule, src = get("04", "section 9")
         stage = re.search(r"\b" + re.escape(ans["value"]) + r": ([^.]+)", rule)
@@ -146,7 +150,7 @@ def clause(q):
         return dict(answer=clean(text), sources=[ref], value=None, refused=False)
 
 
-def claims(db, req):
+def claims(db, req, simulate=False):
     owner = req.user.id if req.user.role == "customer" else None
     where = """ FROM claims c JOIN policies p USING(policy_no)
       WHERE (? IS NULL OR p.customer_id=?) AND instr(c.claim_no,?)>0 AND (?='' OR c.status=?) AND (?='' OR c.claim_no=?)"""
@@ -199,6 +203,9 @@ def claims(db, req):
         try:
             calc = {}
             value, total, _, _ = payout(db, r, calc)
+            if simulate:
+                hypothetical = dict(r, voluntary_deductible=req.deductible)
+                return dict(original=value, hypothetical=payout(db, hypothetical)[0])
             detail["authority"] = authority(r, value, total)[0]
             detail["calculation"] = calc
         except (KeyError, IndexError, TypeError, ValueError, StopIteration):

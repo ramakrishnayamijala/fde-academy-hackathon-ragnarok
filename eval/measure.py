@@ -51,29 +51,85 @@ cases = [
     ("Word", "Frequency of updates to customers", "04_", "section 6"),
     ("Word", "How do I verify the caller registration number?", "04_", "section 2"),
 ]
-stats = {}
-for kind, q, p, l in cases:
-    ranks = []
-    for mode in [False, True]:
-        hits = search(q, mode)
-        ranks.append(
-            next(
-                (
-                    i
-                    for i, r in enumerate(hits, 1)
-                    if r.startswith(p) and l in r.split(", ", 1)[1]
-                ),
-                6,
-            )
+extra = """15_|B1|What does insured declared value mean?
+15_|B3|Define the compulsory deductible.
+15_|B4|How does the voluntary deductible reduce premium?
+15_|B7|What counts as a network garage?
+15_|B8|Do washers and fasteners count as consumables?
+15_|C1|Is damage by lightning covered?
+15_|C3|Does depreciation reduce painting labour?
+15_|C4A|Consumables ceiling per admissible repair
+15_|C7|When is salvage transferred on constructive total loss?
+15_|C8|How is the repair settlement rounded?
+15_|E1|Loss without a valid driving licence
+15_|E2|Driver under influence of alcohol
+15_|E3|Vehicles used for hire or speed testing
+15_|E5|Mechanical breakdown and wear and tear
+15_|F4|Reimbursement when a garage is outside network
+15_|F5|Settlement after receiving the last document
+15_|F6|When do I need a police report?
+15_|G3|Can a bonus transfer after sale of a vehicle?
+02_|F1|Reporting window for loss on a policy starting 3 May 2026
+01_|Schedule B|Compulsory deductible engine capacity 18 October 2026
+03_|N3|Do rejected claims count for Nil Dep?
+03_|N4|Age limit to buy the depreciation add-on
+03_|N5|Are voluntary deductibles waived with add-on?
+14_|R1|Can I raise a grievance at a branch?
+14_|R2|Working days to acknowledge a grievance
+14_|R3|How quickly must the Grievance Officer respond after escalation?
+16_|1.14|Which municipalities count as Metro Cities?
+16_|4.6|High use odometer referral before assessment
+16_|4.7|Is a night-time loss always physically surveyed?
+16_|9.4|May a manager see a full Aadhaar number?
+16_|9.5|Requirements for valid written authorisation
+16_|11.2|When is a complaint on a recorded call raised?
+04_|section 3|What happens to late intimations?
+04_|section 5|Who approves constructive total loss?
+04_|section 9|Meaning of the status surveyed
+04_|section 10|Which system stores assessed parts and payments?
+Circular_LS-CL-2025-09|page 1|Helpline opening hours on public holidays
+Circular_LS-CL-2026-42|page 1|Claims emailed during system outage
+Circular_LS-CL-2026-33|paragraphs|Photo estimate ceiling on 25 September 2026
+26_|F2|Tier 3 painting charge per panel"""
+for line in extra.splitlines():
+    p, l, q = line.split("|")
+    kind = (
+        "Word"
+        if p == "04_"
+        else (
+            "Spreadsheet" if p == "26_" else "Scan" if l == "paragraphs" else "Text PDF"
         )
-    print(q, ranks)
-    for k in (kind, "All"):
-        row = stats.setdefault(k, [0] * 5)
-        for i, v in enumerate(
-            [1, ranks[0] == 1, ranks[0] <= 5, ranks[1] == 1, ranks[1] <= 5]
-        ):
-            row[i] += v
-print("| Source | n | Raw @1 | Raw @5 | Enhanced @1 | Enhanced @5 |")
-print("|---|---:|---:|---:|---:|---:|")
-for k, row in stats.items():
-    print("|", k, "|", row[0], "|", " | ".join(f"{v/row[0]:.1%}" for v in row[1:]), "|")
+    )
+    cases.append((kind, q, p, l))
+
+if __name__ == "__main__":
+    from evidence import chunks
+    from collections import defaultdict
+    from statistics import mean
+
+    stats = defaultdict(list)
+    for n, (kind, q, p, l) in enumerate(cases):
+
+        def matches(r):
+            loc = r.split(", ", 1)[1]
+            return r.startswith(p) and (
+                loc == l if n >= 18 and l not in ("paragraphs", "F2") else l in loc
+            )
+
+        assert any(matches(r) for r in chunks), (p, l)
+        ranks = [
+            next((i for i, r in enumerate(search(q, mode), 1) if matches(r)), 6)
+            for mode in (False, True)
+        ]
+        for k in (kind, "All", "Original" if n < 18 else "Added"):
+            stats[k].append(ranks)
+        if ranks[1] > 3:
+            print(q, ranks)
+    print("| Source | n | Raw @1 | @3 | @5 | MRR@5 | Enhanced @1 | @3 | @5 | MRR@5 |")
+    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for k, rows in stats.items():
+        values = []
+        for ranks in zip(*rows):
+            values.extend(f"{mean(r<=cut for r in ranks):.1%}" for cut in (1, 3, 5))
+            values.append(f"{mean(1/r if r<=5 else 0 for r in ranks):.3f}")
+        print("|", k, "|", len(rows), "|", " | ".join(values), "|")

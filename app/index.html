@@ -6,9 +6,9 @@
 <link rel="stylesheet" href="/static/desk.css">
 <script defer src="/static/desk.js"></script>
 <script defer src="/static/voice.js"></script><script defer src="/static/chat.js"></script>
-</head><body>
+<link rel="stylesheet" href="/static/editorial.css"><script defer src="/static/editorial.js"></script></head><body>
 <aside id="side">
-<div class="brand"><svg viewBox="0 0 40 44" width="38" aria-hidden="true"><path fill="#36ddc2" d="M20 1 38 8v12q0 14-18 23Q2 34 2 20V8Z"/><path d="M20 7 32 12v8q0 10-12 17Q8 30 8 20v-8Z" fill="#102844"/><path d="m13 21 5 5 10-12" stroke="white" fill="none" stroke-width="3.6"/></svg>LaneSure <span>AI</span></div>
+<div class="brand"><svg viewBox="0 0 40 44" width="38" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none"><path d="M34 8 20 2 5 8v11q0 13 15 22 15-9 15-22"/><path d="m2 15 13 1 5 9L38 6 20 33 11 20Z" fill="currentColor"/></svg>LaneSure <span>AI</span></div>
 <button id="new" data-icon="plus">New conversation</button>
 <div id="destinations">
 <button id="assistant" data-icon="chat">Claims Assistant</button>
@@ -28,7 +28,7 @@
 <header><button id="menu" aria-controls="side" aria-label="Toggle navigation" data-icon="menu"></button>
 <strong>Intelligent Claims Assistant</strong>
 <span id="roleLabel"></span>
-<button id="theme" aria-label="Toggle theme" data-icon="moon" title="Toggle theme"></button>
+<button id="present" title="Presentation mode (Alt+P)">Present</button><button id="theme" aria-label="Toggle theme" data-icon="moon" title="Toggle theme"></button>
 <button id="evidenceToggle" aria-label="Toggle evidence" data-icon="panel" title="Toggle evidence"></button></header>
 <section id="voiceDesk" hidden><button id="orb" aria-label="Start voice question" data-icon="mic"></button>
 <div><strong id="voiceState">Ready</strong><canvas id="meter" width="184" height="30"></canvas><small id="voiceInfo"></small></div>
@@ -73,4 +73,4 @@
 <label><input id="loop" type="checkbox"> Continue listening after each reply</label>
 <p>Tap the mic to begin. Stop ends continuous mode. Your browser may send audio to its speech service. Replies are in English.</p>
 <button id="done">Done</button></form></dialog>
-</body></html>
+<div id="bar"><div><span id="connection" role="status">Checking</span><span class="optional">Read only · <span id="account"></span></span></div><div class="middle"><span id="duration"></span><span id="topic">New conversation</span> · 18 Dec 2026</div><div><select id="palette" aria-label="Theme"><option>System</option><option>Light</option><option>Dark</option></select><select id="density" aria-label="Density"><option>Comfort</option><option>Compact</option></select><span id="audioState">Ready</span><button id="preferences" aria-label="Settings"></button></div></div></body></html>

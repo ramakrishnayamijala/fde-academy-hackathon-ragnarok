@@ -1,5 +1,6 @@
 .gcloudignore
 .git
+claude_review/
 #!include:.gitignore
 screenshots/
 hackathon/

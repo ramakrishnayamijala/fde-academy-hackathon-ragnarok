@@ -148,7 +148,8 @@ def by_claim(db, c, user, q, delegate):
             get("04", "section 2")[1],
         )
     if re.search(
-        r"\bstatus\b|stage|where does|progress|kya haal|स्थिति|स्टेटस|where .*stand", q
+        r"\bstatus\b|stage|where does|progress|kya haal|स्थिति|स्टेटस|where .*stand|where is .*claim|kahan tak|kahaan tak",
+        q,
     ):
         return reply(f"{cid} is {c['status']}.", c["status"], DB, *extra)
     if not delegate and re.search(r"wording|policy version", q):
@@ -178,7 +179,7 @@ def by_claim(db, c, user, q, delegate):
                 )
         return public(q, when(c["start_date"]))
     if re.search(
-        r"pay|owe|paid|payout|settlement|approv|reimburse|how much|kitna milega|कितना|deduct|estimate|sign off|sanction",
+        r"pay|\bowe[ds]?\b|paid|payout|settlement|approv|reimburse|how much|kitna milega|कितना|deduct|estimate|sign off|sanction|admissible amount|net amount",
         q,
     ) and not re.search("complain|referr|on time", q):
         if "paid" in q and not re.search("will|would|estimate", q):
@@ -232,6 +233,8 @@ def by_claim(db, c, user, q, delegate):
                 "photos uploaded to the claim file",
                 "No injury",
                 "vehicle inspected",
+                "Damage consistent with the reported collision",
+                "Rear impact at low speed",
             ]
             if s.lower() in row[0].lower()
         ]
@@ -254,6 +257,11 @@ def by_claim(db, c, user, q, delegate):
         else:
             return missing()
         rule, r = get("14", "R2")
+        if not re.search(
+            "due|resolve|resolution|deadline|how long|by what date", q
+        ) and re.search("when|date|day", q):
+            raised = when(text).strftime("%d %B %Y").lstrip("0")
+            return reply("The complaint was raised on " + raised + ".", raised, ref)
         days = int(re.search(r"resolves it within (\d+)", rule)[1])
         due = (when(text) + timedelta(days=days)).strftime("%d %B %Y").lstrip("0")
         return reply(
@@ -263,7 +271,7 @@ def by_claim(db, c, user, q, delegate):
             r,
             *([get("16", "11.2")[1]] if ("19", cid) in media else []),
         )
-    if re.search("odometer|mileage|refer|high use", q):
+    if re.search("odometer|mileage|refer|high use|manager before assessment", q):
         text, ref = media["17", cid]
         km = int(re.search(r"(\d+) km", text)[1])
         if re.search("refer|manager|high use", q):
@@ -279,10 +287,13 @@ def by_claim(db, c, user, q, delegate):
         return reply(
             f"The initialled correction reads {km:,} km.", km, ref, get("16", "4.8")[1]
         )
-    if re.search("chat|time .*loss|physical survey|night|what time", q):
+    if re.search(
+        "chat|time .*loss|physical survey|night|what time|when did .*accident|in person",
+        q,
+    ):
         text, ref = media["28", cid]
         clock = re.search(r"\d+:\d+ [ap]m", text)[0]
-        if "survey" in q:
+        if "survey" in q or "in person" in q:
             hour = int(clock.split(":")[0]) % 12 + 12 * ("pm" in clock)
             if hour >= 23 or hour < 5:
                 return reply(
@@ -321,7 +332,56 @@ def by_claim(db, c, user, q, delegate):
 
 
 def public(q, day):
+    if re.search(r"premium.*(?:charge|new|quote)|quote.*premium", q):
+        return refuse(
+            "I cannot quote a new policy. I can explain existing motor claim terms."
+        )
+    q = q.replace("windscreen", "glass").replace("windshield", "glass")
+    requested = re.search(r"\b(?:wording\s+v?|version\s*|v)(\d+)\b", q)
+    if requested and "ls-pc-" not in q:
+        selected = next(
+            (
+                p
+                for p in ("01", "02", "15")
+                if path(p).stem.endswith("_v" + requested[1])
+            ),
+            None,
+        )
+        if not selected:
+            return missing("That version is not in the issued wording library.")
+        day = when(get(selected, "A1")[0])
     v = version(day)
+    if re.search(r"labou?r", q) and "depreciat" in q:
+        t, r = get(v, "C3")
+        return reply(t, "no" if q.startswith(("is ", "does ", "do ")) else "0%", r)
+    if "nil dep" in q and "reject" in q:
+        t, r = get("03", "N3")
+        return reply("No. " + t, "no", r)
+    if re.search("nil dep|zero dep", q) and "every time" in q:
+        t, r = get("03", "N2")
+        limit, src = get("03", "N3")
+        return reply("No. " + t + " " + limit, "no", r, src, get(v, "A3")[1])
+    if re.fullmatch(r"(what('?s| is) (the )?)?depreciation rate[? .]*", q):
+        return reply(
+            "Which material and policy start date should I use? For metal, please include the vehicle age."
+        )
+    clock = re.search(r"\b(\d{1,2}):[0-5]\d\s*(am|pm)", q)
+    if clock and re.search("survey|inspect", q):
+        hour = int(clock[1]) % 12 + 12 * (clock[2] == "pm")
+        if hour >= 23 or hour < 5:
+            return reply(
+                "Yes. Night losses require physical inspection.",
+                "yes",
+                get("16", "1.16")[1],
+                get("16", "4.7")[1],
+            )
+    tier = re.search(r"tier[ -]([123])", q)
+    if tier:
+        for (op, t), (value, ref) in rates.items():
+            if t == int(tier[1]) and any(
+                word[:5] in q for word in op.split() if word != "labour"
+            ):
+                return reply(chunks[ref], value, ref)
     if re.search("hospital|electric car|electric vehicle|\\bev\\b", q):
         return missing(
             "LaneSure’s supplied motor wording does not establish that rule."
@@ -340,6 +400,17 @@ def public(q, day):
     if re.search("customer.*update|update.*customer|how often|update frequency", q):
         text, r = get("04", "section 6")
         val = re.search(r"every (\d+ hours)", text)[1]
+        proposed = re.search(r"\b(\d+)\s*hours?", q)
+        if proposed and re.search(r"^(has|is|did|was|does)\b", q):
+            matches = proposed[1] == val.split()[0]
+            return reply(
+                ("Yes. " if matches else "No. ")
+                + "The issued SOP requires updates every "
+                + val
+                + ". A tracked revision under review does not replace it.",
+                "yes" if matches else "no",
+                r,
+            )
         return reply(
             "Update the customer at least every " + val + " while the claim is open.",
             val,
@@ -528,6 +599,9 @@ def route(db, req):
     if not who:
         return refuse()
     q = req.question.strip().lower()
+    q = re.sub(
+        r"kitna\s+(?:paisa|paisa bhi|payment|amount)\s+milega", "kitna milega", q
+    )
     exact = clause(q)
     if exact:
         return exact
@@ -571,6 +645,36 @@ def route(db, req):
     ids = set(re.findall(r"CL-\d+-\d+", q.upper()))
     pol = re.findall(r"LS-PC-\d+-\d+", q.upper())
     garages = re.findall(r"G-\d+", q.upper())
+    if not garages and not ids and re.search("garage|cashless|network", q):
+        candidates = [
+            r[0]
+            for r in db.execute("SELECT garage_id,name FROM garages")
+            if r[1] and r[1].lower() in q
+        ]
+        if len(candidates) > 1:
+            return reply(
+                "Which garage ID do you mean? " + ", ".join(candidates),
+                None,
+                "database: garages",
+            )
+        garages = candidates
+    if not ids and re.search("memo|north-2", q) and re.search("apply|applicable", q):
+        memo, ref = get("Memo_NR", "page 1")
+        west, westref = media["44", ""]
+        if (
+            "only" in memo
+            and "North-2" in memo
+            and any(
+                city in q and city in west.lower()
+                for city in ("pune", "kolhapur", "satara")
+            )
+        ):
+            return reply(
+                "No. The memo is limited to North-2 desks. Check the West-3 flood circular for its cities and intimation dates.",
+                "no",
+                ref,
+                westref,
+            )
     if (
         any(not re.fullmatch(r"CL-\d{2}-\d{7}", i) for i in ids)
         or any(not re.fullmatch(r"LS-PC-\d{2}-\d{6}", i) for i in pol)
@@ -582,6 +686,32 @@ def route(db, req):
         return reply("Please ask about one record at a time.")
     convo = (u.id, u.role, req.conversation_id)
     prev = recall(convo)
+    if ids and prev.get("pending") and q.upper() in ids:
+        q = prev["pending"]
+    if not (ids or pol or garages):
+        if re.search("disagree|appeal|contest the", q):
+            t, r = get("14", "R1")
+            detail, src = get("14", "R3")
+            return reply(t + " " + detail, None, r, src)
+        if re.search("earlier|different loss date", q):
+            return reply(
+                "Which loss date should I compare? Policy commencement selects the wording. The loss date affects vehicle age and relief eligibility.",
+                None,
+                get(version(TODAY), "B5")[1],
+            )
+        if re.search("compare.*polic", q):
+            return reply(
+                "Choose two wording versions under Policy Library → Compare versions. For private records please ask about one policy at a time."
+            )
+        if re.fullmatch(
+            r"(why|why is that|which clause.*|how did you calculate.*|.*simpler words|.*simple terms|explain that)[?.! ]*",
+            q,
+        ):
+            if not prev.get("question"):
+                return reply("Which claim or rule would you like explained?")
+            q = prev["question"]
+            if prev.get("claim"):
+                ids.add(prev["claim"])
     if not (ids or pol or garages) and re.search(
         r"\bit\b|\bthat\b|this claim|^and |^what about|^who |^how much|^how long|^aur |^does |^is it",
         q,
@@ -601,9 +731,16 @@ def route(db, req):
         if not row or (customer and row["customer_id"] != u.id):
             return refuse()
         day = when(row["start_date"])
-        remember(convo, policy=pol[0])
+        remember(convo, policy=pol[0], question=q)
     cid = next(iter(ids), None)
-    if not cid and "status" in q and "claim" in q and not pol:
+    if (
+        not cid
+        and re.search(r"status|where is my|my claim pay|pay on my claim|kahan tak", q)
+        and "claim" in q
+        and not pol
+        and not garages
+    ):
+        remember(convo, pending=q)
         if not customer:
             return reply("Which claim number should I check?")
         choices = [
@@ -644,20 +781,35 @@ def route(db, req):
                 and f"signed by {c['full_name']} for {c['policy_no']}" in text
             ):
                 return refuse()
-        remember(convo, claim=cid)
+        remember(convo, claim=cid, question=q)
         ans = by_claim(db, c, u, q, delegate)
         if not delegate and not ans["refused"] and ans["value"] != "not_found":
             v = version(when(c["start_date"]))
             ans["claim"] = {
+                "start": c["start_date"],
+                "dates": {"Intimated": c["intimation_date"]},
                 "number": cid,
                 "status": c["status"],
                 "wording": path(v).stem.split("_")[-1],
             }
+            for label, sql in [
+                (
+                    "Survey",
+                    "SELECT max(survey_date) FROM surveys WHERE claim_no=? AND survey_date<=?",
+                ),
+                (
+                    "Payment",
+                    "SELECT max(paid_on) FROM payments WHERE claim_no=? AND paid_on<=?",
+                ),
+            ]:
+                stamp = db.execute(sql, (cid, str(TODAY))).fetchone()[0]
+                if stamp:
+                    ans["claim"]["dates"][label] = stamp
             ans["sources"] = list(dict.fromkeys([*ans["sources"], DB, get(v, "A2")[1]]))
         return ans
     if garages:
         gid = garages[0]
-        remember(convo, garage=gid)
+        remember(convo, garage=gid, question=q)
         if "audit" in q:
             return missing(
                 "No readable audit report is available for this garage.",
@@ -675,7 +827,9 @@ def route(db, req):
             return missing()
         status = [e for e in events.get(gid, []) if e[0] <= day]
         if not status:
-            return missing()
+            return missing(
+                f"No verified network record for {gid} on or before {day}. A later snapshot cannot establish earlier eligibility."
+            )
         start, val, r = max(status)
         return reply(
             f"{val.title()}. {gid} cashless eligibility on {day} follows the record effective {start}.",
@@ -703,6 +857,9 @@ def route(db, req):
         )
         if "manager" in q and re.search("waiting|pending|queue", q):
             status = "referred"
+        if re.search(r"(waiting|awaiting|pending).*survey", q):
+            status = "intimated"
+        cause = "flood%" if "flood" in q else "collision" if "collision" in q else "%"
         city = next(
             (
                 x[0]
@@ -712,18 +869,18 @@ def route(db, req):
             None,
         )
         n = db.execute(
-            "SELECT count(*) FROM claims WHERE (? IS NULL OR status=?) AND (? IS NULL OR loss_city=?)",
-            (status, status, city, city),
+            "SELECT count(*) FROM claims WHERE (? IS NULL OR status=?) AND (? IS NULL OR loss_city=?) AND cause LIKE ?",
+            (status, status, city, city, cause),
         ).fetchone()[0]
         return reply(
-            f'{n} {status or "total"} claims in {city or "all cities"}.',
+            f'{n} {status or "total"} {cause.rstrip("%")} claims in {city or "all cities"}.',
             n,
             "database: claims",
             get("04", "section 9")[1],
         )
     mat = re.search("fibreglass|tyre|plastic|rubber|spoiler|glass|battery", q)
-    if mat and not pol:
-        remember(convo, material=mat[0])
+    if not pol:
+        remember(convo, material=mat[0] if mat else None, question=q)
     ans = public(q, day)
     if pol:
         ans["sources"].append("database: policies")
@@ -746,6 +903,23 @@ def browse(view: str, req: Browse):
             raise HTTPException(403, "Check your demo identity")
         if view == "claims":
             return claims(db, req)
+        if view == "simulate":
+            if req.user.role == "customer" or not req.claim or req.deductible is None:
+                raise HTTPException(403)
+            return claims(db, req, simulate=True)
+        if view == "versions":
+            from workspace import citation
+
+            return {
+                v: [
+                    citation(r, False)
+                    for r in chunks
+                    if r.startswith(p)
+                    and r.split(", ")[1]
+                    in ("F1", "Schedule A", "Schedule B", "C4A", "C4")
+                ]
+                for v, p in [("v3", "02_"), ("v4", "01_"), ("v5", "15_")]
+            }
         if view == "library":
             return library(req)
         raise HTTPException(404)

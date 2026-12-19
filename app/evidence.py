@@ -59,6 +59,7 @@ def when(text, default=TODAY):
         ("%Y-%m-%d", r"\d{4}-\d\d-\d\d"),
         ("%d %B %Y", r"\d{1,2} [A-Za-z]+ \d{4}"),
         ("%d %b %Y", r"\d{1,2} [A-Za-z]+ \d{4}"),
+        ("%B %Y", r"\b[A-Za-z]+ \d{4}\b"),
     ]:
         for m in re.findall(pattern, text):
             try:
@@ -335,6 +336,12 @@ aliases.update(
 )
 
 
+lengths = {r: sum(b.values()) for r, b in index.items()}
+aliases.update(
+    {"buy": "bought years old", "inform": "intimate", "katega": "depreciation"}
+)
+
+
 def search(q, enhanced=True, scope=None, day=None):
     terms = tokens(q)
     if enhanced:
@@ -350,7 +357,7 @@ def search(q, enhanced=True, scope=None, day=None):
             continue
         if enhanced and meta[r]["version"] and meta[r]["version"] != v:
             continue
-        norm = 0.25 + 0.75 * sum(b.values()) / avg
+        norm = 0.25 + 0.75 * lengths[r] / avg
         score = sum(
             math.log((len(index) + 1) / (df[t] + 0.5))
             * b[t]

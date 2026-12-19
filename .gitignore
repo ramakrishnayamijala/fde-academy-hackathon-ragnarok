@@ -25,3 +25,4 @@ answers.jsonl
 .pytest_cache/
 .vscode/
 pip/
+claude_review/
