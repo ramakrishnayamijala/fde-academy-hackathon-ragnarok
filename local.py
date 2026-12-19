@@ -100,6 +100,8 @@ if __name__ == "__main__":
                 ("tools/score.py", "--selftest"),
                 ("verify.py",),
                 ("eval/overnight.py",),
+                ("eval/sprint.py",),
+                ("eval/validation.py",),
                 ("eval/capture.py",),
                 ("eval/visual.py",),
                 ("eval/matrix.py",),

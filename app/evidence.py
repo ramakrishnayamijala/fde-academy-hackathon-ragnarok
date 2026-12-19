@@ -346,8 +346,34 @@ def search(q, enhanced=True, scope=None, day=None):
     terms = tokens(q)
     if enhanced:
         terms += tokens(" ".join(aliases.get(t, "") for t in terms))
+        concepts = [
+            (r"notifi|notify|reporting window", "intimate loss insured helpline"),
+            (r"coolant|engine oil|fastener", "consumables payable consumables"),
+            (r"write[ -]?off", "constructive total loss salvage idv"),
+            (r"complaint|grievance", "grievance"),
+            (r"resolv|resolution", "resolves within"),
+            (r"disagree|prevail|wins|precedence", "governing wording prevails"),
+            (
+                r"authori[sz]ing|delegate|letter of authority",
+                "written authorisation signed policyholder",
+            ),
+            (r"assign(ed|ment)?", "assignment"),
+        ]
+        for pattern, expansion in concepts:
+            if re.search(pattern, q, re.I):
+                terms += tokens(expansion)
     day = day or when(q)
     v = version(day)
+    explicit = re.search(r"\b(?:version\s*|v)(\d+)\b", q, re.I)
+    if enhanced and explicit:
+        v = next(
+            (
+                p
+                for p in ("01", "02", "15")
+                if path(p).stem.endswith("_v" + explicit[1])
+            ),
+            None,
+        )
     if enhanced:
         projected = vector(Counter(terms)) @ projection
         sims = latent @ (projected / max(np.linalg.norm(projected), 1e-6))

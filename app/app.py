@@ -152,7 +152,26 @@ def by_claim(db, c, user, q, delegate):
         q,
     ):
         return reply(f"{cid} is {c['status']}.", c["status"], DB, *extra)
-    if not delegate and re.search(r"wording|policy version", q):
+    if (
+        not delegate
+        and re.search(
+            r"\b(?:coverage|covered|does .*cover|reporting window|how soon|how long .*report|notification deadline)\b",
+            q,
+        )
+        and not re.search(r"report|intimat|notify", q)
+    ):
+        if re.search(r"\b(?:my|this|actual)\b", q):
+            return reply(
+                "Please specify the cover and loss circumstances. A general wording rule cannot establish eligibility by itself."
+            )
+        return public(q, when(c["start_date"]))
+    if (
+        not delegate
+        and re.search(r"wording|policy version", q)
+        and not re.search(
+            r"\b(?:pay\w*|estimate|amount|approval|report\w*|intimat\w*)\b", q
+        )
+    ):
         v = version(when(c["start_date"]))
         label = path(v).stem.split("_")[-1]
         return reply(
@@ -179,10 +198,14 @@ def by_claim(db, c, user, q, delegate):
                 )
         return public(q, when(c["start_date"]))
     if re.search(
-        r"pay|\bowe[ds]?\b|paid|payout|settlement|approv|reimburse|how much|kitna milega|कितना|deduct|estimate|sign off|sanction|admissible amount|net amount",
+        r"\b(?:pay(?:able|out|ment|s)?|owe[ds]?|paid|settlement|approv\w*|reimburse\w*|how much|kitna milega|कितना|deduct\w*|estimate[ds]?|sign off|sanction|admissible amount|net amount)\b",
         q,
-    ) and not re.search("complain|referr|on time", q):
-        if "paid" in q and not re.search("will|would|estimate", q):
+    ) and not re.search(
+        r"complain|referr|on time|intimat|reporting|deadline|grievance|allowed time", q
+    ):
+        if re.search(r"\bpaid\b", q) and not re.search(
+            r"\b(?:will|would|estimate|unpaid)\b", q
+        ):
             row = db.execute(
                 "SELECT sum(amount) FROM payments WHERE claim_no=?", (cid,)
             ).fetchone()[0]
@@ -193,7 +216,10 @@ def by_claim(db, c, user, q, delegate):
             )
         calc = {}
         amount, total, detail, refs = payout(db, c, calc)
-        if re.search(r"who|authority|approver|sign off|whose", q):
+        if re.search(
+            r"\b(?:who|authority|approver|sign off|whose|which role|approval level)\b",
+            q,
+        ):
             if delegate:
                 return refuse()
             role, src = authority(c, amount, total)
@@ -397,7 +423,7 @@ def public(q, day):
     if re.search(r"\brc\b|registration certificate|digilocker", q):
         text, r = get("16", "3.4")
         return reply(text, None, r)
-    if re.search("customer.*update|update.*customer|how often|update frequency", q):
+    if re.search(r"\bcustomer.*\bupdate|\bupdate.*\bcustomer|\bupdate frequency", q):
         text, r = get("04", "section 6")
         val = re.search(r"every (\d+ hours)", text)[1]
         proposed = re.search(r"\b(\d+)\s*hours?", q)
@@ -527,7 +553,7 @@ def public(q, day):
         t, r = get("03", "N3")
         return reply(t, None, r)
     mat = re.search(
-        r"fibreglass|fiberglass|spoiler|glass|plastic|bumper|rubber|nylon|t[y i]re|tube|batter",
+        r"\b(?:fibreglass|fiberglass|spoiler|glass|plastic|bumper|rubber|nylon|t[yi]re|tube|batter)(?=s?\b|y\b|ies\b)",
         q,
     )
     if mat:
@@ -641,7 +667,39 @@ def route(db, req):
             "I can explain the rules. I cannot change records or approve claims.",
             "section 10",
         )
+    if re.search(r"\b(?:how many|count|number of)\b.*\bclaims\b", q) and not re.search(
+        r"nil dep|zero dep", q
+    ):
+        if customer:
+            return refuse()
+        from aggregate import count_claims
+
+        result = count_claims(db, q)
+        if result is None:
+            return reply(
+                "Please specify one status, cause, city and payment mode as needed. Use an explicit loss or reporting date range. I cannot verify all requested filters."
+            )
+        n, scope = result
+        return reply(
+            f"{n} claims matching {scope}.",
+            n,
+            "database: claims",
+            get("04", "section 9")[1],
+        )
     day = when(q)
+    specified = re.search(r"\b(?:wording\s+v?|version\s*|v)(\d+)\b", q)
+
+    def mismatch(start):
+        return specified and not path(version(start)).stem.endswith("_v" + specified[1])
+
+    if (
+        when(q, None)
+        and mismatch(day)
+        and re.search("commenc|policy start|starting", q)
+    ):
+        return reply(
+            "The requested wording and start date conflict. Which should I use?"
+        )
     ids = set(re.findall(r"CL-\d+-\d+", q.upper()))
     pol = re.findall(r"LS-PC-\d+-\d+", q.upper())
     garages = re.findall(r"G-\d+", q.upper())
@@ -731,6 +789,10 @@ def route(db, req):
         if not row or (customer and row["customer_id"] != u.id):
             return refuse()
         day = when(row["start_date"])
+        if mismatch(day):
+            return reply(
+                "The requested version conflicts with the policy start. Please confirm the policy or ask about the wording separately."
+            )
         remember(convo, policy=pol[0], question=q)
     cid = next(iter(ids), None)
     if (
@@ -782,6 +844,10 @@ def route(db, req):
             ):
                 return refuse()
         remember(convo, claim=cid, question=q)
+        if not delegate and mismatch(when(c["start_date"])):
+            return reply(
+                "The requested version conflicts with the claim's policy. Please confirm the claim number."
+            )
         ans = by_claim(db, c, u, q, delegate)
         if not delegate and not ans["refused"] and ans["value"] != "not_found":
             v = version(when(c["start_date"]))
@@ -835,48 +901,6 @@ def route(db, req):
             f"{val.title()}. {gid} cashless eligibility on {day} follows the record effective {start}.",
             val,
             r,
-        )
-    if re.search("how many .*claims|count .*claims|number of .*claims", q):
-        if customer:
-            return refuse()
-        status = next(
-            (
-                s
-                for s in (
-                    "referred",
-                    "settled",
-                    "approved",
-                    "intimated",
-                    "surveyed",
-                    "assessed",
-                    "rejected",
-                )
-                if s in q
-            ),
-            None,
-        )
-        if "manager" in q and re.search("waiting|pending|queue", q):
-            status = "referred"
-        if re.search(r"(waiting|awaiting|pending).*survey", q):
-            status = "intimated"
-        cause = "flood%" if "flood" in q else "collision" if "collision" in q else "%"
-        city = next(
-            (
-                x[0]
-                for x in db.execute("SELECT DISTINCT loss_city FROM claims")
-                if x[0].lower() in q
-            ),
-            None,
-        )
-        n = db.execute(
-            "SELECT count(*) FROM claims WHERE (? IS NULL OR status=?) AND (? IS NULL OR loss_city=?) AND cause LIKE ?",
-            (status, status, city, city, cause),
-        ).fetchone()[0]
-        return reply(
-            f'{n} {status or "total"} {cause.rstrip("%")} claims in {city or "all cities"}.',
-            n,
-            "database: claims",
-            get("04", "section 9")[1],
         )
     mat = re.search("fibreglass|tyre|plastic|rubber|spoiler|glass|battery", q)
     if not pol:
