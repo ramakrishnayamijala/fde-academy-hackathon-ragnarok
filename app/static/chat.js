@@ -60,15 +60,6 @@ function historyList(){
     nav.append(b)
   }
 }
-const composerFooter=document.querySelector('main footer')
-function arrangeDesk(){
-  const start=!$('intro').hidden&&!document.body.classList.contains('voiceMode')
-  document.body.classList.toggle('start',start)
-  if(start)$('starterTitle').before(composerFooter)
-  else document.querySelector('main').append(composerFooter)
-  $('q').rows=start?2:1
-  $('q').style.height=''
-}
 function openChat(c){
   if(drawer.matches&&!$('context').hidden)showEvidence(false)
   lastCitation=null
@@ -85,7 +76,7 @@ function openChat(c){
   $('q').value=''
   $('messages').replaceChildren()
   $('intro').hidden=!!current.rows.length
-  arrangeDesk()
+  $('q').style.height=''
   for(const row of current.rows)render(row)
   historyList()
   if(narrow.matches)sidebar(false)
@@ -98,17 +89,15 @@ function reset(){
   $('account').textContent=$('role').selectedOptions[0].text
   $('roleLabel').textContent=$('role').selectedOptions[0].text
   const id=customer?'CL-26-0001847':'CL-26-0003895'
-  $('welcomeRole').textContent=customer?'Your motor insurance':'Motor claims  /  '+$('account').textContent
-  $('introHelp').textContent=customer?'Check your claim, see what could be payable or find the wording behind your cover.':'Trace a motor claim, estimate a payment or check the wording behind an answer.'
   $('samples').replaceChildren()
   for(const [symbol,title,question] of [
-    ['clock',customer?'Track my claim':'Claim progress','What is the status of '+id+'?'],
-    ['calc','Payment estimate','What is payable on '+id+'?'],
-    ['book','Policy coverage','Does Nil Depreciation cover tyres?'],
-    ['case','Approval authority','Who can approve '+id+'?'],
-    ['car','Cashless garages','Is G-114 a cashless garage today?'],
-    ['clip','Compare documents','Review files and compare evidence'],
-    ['mic','Ask by voice','Speak in English or Hindi']
+    ['clock','Check Claim Status','What is the status of '+id+'?'],
+    ['calc','Calculate Payable Amount','What is payable on '+id+'?'],
+    ['book','Understand Policy Coverage','Does Nil Depreciation cover tyres?'],
+    ['case','Check Approval Authority','Who can approve '+id+'?'],
+    ['car','Find Cashless Garages','Is G-114 a cashless garage today?'],
+    ['clip','Upload and Analyze a Claim','Review files and compare evidence'],
+    ['mic','Talk to LaneSure AI','Speak in English or Hindi']
   ]){
     const b=el('button'),s=el('span','','symbol'),copy=el('div',title)
     s.append(icon(symbol))
@@ -129,7 +118,7 @@ function render({question,answer:a,ms}){
   $('messages').append(el('div',question,'user'),msg)
   if(!a){msg.textContent='Checking evidence…';msg.classList.add('pending');return msg}
   msg.classList.toggle('denied',a.refused)
-  msg.append(el('strong',a.refused?'Access restricted':a.value==='not_found'?'Evidence unavailable':a.calculation?'Claim assessment':'LaneSure AI'))
+  msg.append(el('strong',a.refused?'Access restricted':a.value==='not_found'?'Evidence unavailable':a.calculation?'Payable estimate':'LaneSure AI'))
   if(a.claim){
     const tags=el('div','','tags')
     const ref=action(a.claim.number,async()=>{
@@ -138,7 +127,6 @@ function render({question,answer:a,ms}){
     },'reference')
     ref.title='Copy claim reference'
     ref.setAttribute('aria-label','Copy '+a.claim.number)
-    ref.append(icon('copy'))
     tags.append(ref,el('span',a.claim.status),el('span','Wording '+a.claim.wording))
     msg.append(tags)
   }
@@ -149,8 +137,7 @@ function render({question,answer:a,ms}){
   if(a.calculation){
     const table=el('details')
     table.append(el('summary','Calculation details'))
-    table.className='calculation'
-    table.open=innerWidth>=930
+    table.open=innerHeight>=900
     const labels={repair_estimate:'Garage estimate (before exclusions)',insured_value:'Insured value',parts:'Covered parts',depreciation:'Depreciation',labour:'Labour',consumables:'Covered consumables',compulsory:'Compulsory deductible',voluntary:'Voluntary deductible',payable:'Estimated payable'}
     for(const [key,label] of Object.entries(labels)){
       const num=a.calculation[key]
@@ -160,11 +147,7 @@ function render({question,answer:a,ms}){
       row.append(el('span',currency.format(num*sign||0)))
       table.append(row)
     }
-    const narrative=msg.querySelector('p')
-    const full=el('details','','narrative')
-    full.append(el('summary','Full answer'),narrative)
-    msg.querySelector('.amount').after(table)
-    msg.append(full)
+    msg.append(table)
   }
   if(a.sources.length){
     const d=el('details'),list=el('ul')
@@ -207,7 +190,7 @@ async function submit(){
   loading(true)
   state('Processing')
   $('intro').hidden=true
-  arrangeDesk()
+  $('q').style.height=''
   $('q').value=''
   const row={question},msg=render(row)
   $('scroll').scrollTop=$('scroll').scrollHeight
@@ -225,7 +208,7 @@ async function submit(){
     msg.previousElementSibling.remove()
     msg.remove()
     const result=render(row)
-    result.previousElementSibling.scrollIntoView({block:'start'})
+    result.scrollIntoView({block:'start'})
     if(!voice&&!narrow.matches)$('q').focus({preventScroll:true})
     state('Ready')
     if(voice)speak(row.answer.answer,true)

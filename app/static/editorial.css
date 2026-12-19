@@ -125,3 +125,6 @@ textarea::placeholder{color:var(--muted)}
 @media(max-width:650px){#bar{font-size:11px;padding:0 5px}#bar div{gap:4px}#bar #audioState{display:none}#bar .appearance{padding:3px 5px;font-size:11px}#samples button{padding:8px}#present{font-size:11px;padding:4px}header strong{font-size:11px}#voiceDesk{padding:7px}#intro h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#scroll{scroll-behavior:auto}}
 @media print{body,main,#scroll{display:block;height:auto;overflow:visible;background:white;color:black}body>*:not(main),main>*:not(#scroll),#messages>*:not(.printable),.printable button,.actions{display:none!important}.printable{break-inside:auto;box-shadow:none}article{color:black!important;background:white!important}.printable details{display:block}}
+.tags .reference{background:var(--tint);color:var(--teal);border-radius:8px;font-size:13px;padding:4px 10px;min-height:0}
+.sourceTools{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.sourceTools button{color:var(--teal);font-size:12px;padding:4px;min-height:24px}

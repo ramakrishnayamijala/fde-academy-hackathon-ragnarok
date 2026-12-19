@@ -1,5 +1,7 @@
 # Our team
 
+Ram and Bhargav jointly narrated the [project presentation](https://drive.google.com/file/d/1iBDfdEce7PRx9Bv0Up1LIqsHie7gXic8/view?usp=sharing).
+
 | Participant | GitHub | Verified activity |
 |---|---|---|
 | Ram | [@ramakrishnayamijala](https://github.com/ramakrishnayamijala) | Repository owner. Configured GitHub and Cloud access, invited Bhargav and authorized the release. |
