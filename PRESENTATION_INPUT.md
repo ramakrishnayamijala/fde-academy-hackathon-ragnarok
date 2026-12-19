@@ -12,4 +12,4 @@
 6. Show how we earned 110/110 automated points on the live service. Separate our 58 development probes from the independent fresh result of 32/53.
 7. Close with the limits of simulated identity, manually reviewed media and typed routing. Describe how real sign-in, monitored review and independent evaluation would improve it.
 
-Use screenshots/welcome-1366.png, compact.png, conflict.png, voice-1366.png and assessment-dark-1920.png. Follow DEMO_SCRIPT.md for the required order and duration. No video or slide file has been produced.
+Use screenshots/welcome-1366.png, explorer-1366.png, conflict.png, voice-1366.png and payment-1920.png. Follow DEMO_SCRIPT.md for the required order and duration. No video or slide file has been produced.

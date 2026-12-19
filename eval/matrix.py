@@ -18,31 +18,27 @@ with sync_playwright() as w:
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.goto("http://127.0.0.1:8000/")
-        for theme in ["Light", "Dark"]:
-            for density in ["Comfort", "Compact"]:
-                p.select_option("#palette", theme)
-                p.select_option("#density", density)
-                p.reload()
-                assert (
-                    p.input_value("#palette") == theme
-                    and p.input_value("#density") == density
-                )
-                p.locator("#samples button").nth(1).click()
-                p.wait_for_selector(".amount")
-                assert not errors, errors
-                assert p.evaluate(
-                    """['bar','scroll','composer','messages'].every(k=>{const e=document.getElementById(k);return e.scrollWidth<=e.clientWidth+1}) && document.body.scrollWidth<=innerWidth && document.querySelector('footer').getBoundingClientRect().bottom<=document.querySelector('#bar').getBoundingClientRect().top+1"""
-                ), (width, theme, density)
-                if width == 1536 and theme == "Dark" and density == "Compact":
-                    p.screenshot(path="screenshots/compact.png")
-                if width == 1366 and density == "Compact":
-                    p.locator(".chips button").first.click()
-                    p.get_by_text("What if my deductible changed?").click()
-                    p.locator("article input").fill("5000")
-                    p.get_by_role("button", name="Compare", exact=True).click()
-                    p.wait_for_selector('article output:text("Hypothetical")')
-                    p.click("#present")
-                    p.click("#present")
+        p.evaluate(
+            """()=>{localStorage.setItem('deskTheme','Dark');localStorage.setItem('deskAccent','rose');localStorage.setItem('deskDensity','Compact')}"""
+        )
+        p.reload()
+        assert p.evaluate(
+            """()=>['deskTheme','deskAccent','deskDensity'].every(k=>localStorage.getItem(k)===null) && !document.querySelector('#theme,#palette,#density,#accents') && getComputedStyle(document.querySelector('aside')).backgroundColor==='rgb(16, 38, 65)'"""
+        )
+        p.locator("#samples button").nth(1).click()
+        p.wait_for_selector(".amount")
+        assert not errors, errors
+        assert p.evaluate(
+            """['bar','scroll','composer','messages'].every(k=>{const e=document.getElementById(k);return e.scrollWidth<=e.clientWidth+1}) && document.body.scrollWidth<=innerWidth && document.querySelector('footer').getBoundingClientRect().bottom<=document.querySelector('#bar').getBoundingClientRect().top+1"""
+        ), width
+        if width == 1366:
+            p.locator(".chips button").first.click()
+            p.get_by_text("What if my deductible changed?").click()
+            p.locator("article input").fill("5000")
+            p.get_by_role("button", name="Compare", exact=True).click()
+            p.wait_for_selector('article output:text("Hypothetical")')
+            p.click("#present")
+            p.click("#present")
         if width == 1366:
             p.click("#library")
             p.get_by_text("Compare versions", exact=True).click()

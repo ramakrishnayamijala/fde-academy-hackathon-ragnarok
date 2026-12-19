@@ -23,23 +23,6 @@ with sync_playwright() as w:
             p.screenshot(path=f"screenshots/{name}-{width}.png")
 
         snap("welcome")
-        p.select_option(
-            "#palette",
-            (
-                "Light"
-                if p.evaluate("document.body.classList.contains('dark')")
-                else "Dark"
-            ),
-        )
-        snap("dark")
-        p.select_option(
-            "#palette",
-            (
-                "Light"
-                if p.evaluate("document.body.classList.contains('dark')")
-                else "Dark"
-            ),
-        )
         p.locator("#samples button").first.click()
         p.wait_for_selector(".timeline")
         snap("status")
@@ -51,15 +34,6 @@ with sync_playwright() as w:
         p.locator(".follow button").first.click()
         p.wait_for_selector(".amount")
         snap("payment")
-        p.select_option(
-            "#palette",
-            (
-                "Light"
-                if p.evaluate("document.body.classList.contains('dark')")
-                else "Dark"
-            ),
-        )
-        snap("assessment-dark")
         if width == 1366:
             for name in ["claims", "library"]:
                 p.click("#" + name)
@@ -80,14 +54,6 @@ with sync_playwright() as w:
                     snap("library")
                     p.locator("#results details button").first.click()
                     p.wait_for_selector("article .chips")
-            p.select_option(
-                "#palette",
-                (
-                    "Light"
-                    if p.evaluate("document.body.classList.contains('dark')")
-                    else "Dark"
-                ),
-            )
             p.click("#demos")
             p.locator(".result").nth(2).click()
             p.wait_for_selector(".chips")

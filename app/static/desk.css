@@ -1,5 +1,4 @@
-:root{--teal:#007f79;--line:#dce5ee;--paper:white;--bg:#f5f7fa;--ink:#102a43;--tint:#e4f6f3;--accent:#2563eb;--ok:#15803d;--warn:#b45309;--err:#b91c1c}
-.dark{color-scheme:dark;--bg:#0c1828;--ink:#e0ecfb;--paper:#14263c;--line:#2e435d;--teal:#51d8c6;--muted:#adc1d7;--tint:#163f47;--accent:#93bbff;--ok:#75dfa5;--warn:#ffbc75;--err:#ff998b}
+:root{--teal:#00766f;--line:#dce5ee;--paper:white;--bg:#f5f7fa;--ink:#102a43;--tint:#e4f6f3;--accent:#2563eb;--ok:#15803d;--warn:#b45309;--err:#b91c1c}
 body,main{background:var(--bg);color:var(--ink)}
 body{overflow:hidden}
 main{min-width:0}

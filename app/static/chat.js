@@ -1,7 +1,7 @@
 const paths={
   clip:'M20 11 11 20A6 6 0 0 1 3 12L13 2A4 4 0 0 1 19 8L9 18A2 2 0 0 1 6 15L16 5',
   case:'M3 7h18v13H3zM9 7V4h6v3M3 12h18m-9-2v4',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  moon:'M20 15A9 9 0 0 1 9 4 9 9 0 1 0 20 15Z',panel:'M3 4h18v16H3zM14 4v16',close:'M6 6l12 12M6 18 18 6',
+  panel:'M3 4h18v16H3zM14 4v16',close:'M6 6l12 12M6 18 18 6',
   plus:'M12 5v14M5 12h14',menu:'M3 6h18M3 12h18M3 18h18',
   chat:'M4 4h16v13H9l-5 4z',copy:'M8 8h12v13H8zM4 16V3h11',
   mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',

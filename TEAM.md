@@ -16,3 +16,4 @@ The Git history identifies Codex as the author of the implementation commits. We
 | [4605ec4](https://github.com/ramakrishnayamijala/fde-academy-hackathon-ragnarok/commit/4605ec4) | Added role-scoped workspaces, voice and citation previews |
 | [a792ee4](https://github.com/ramakrishnayamijala/fde-academy-hackathon-ragnarok/commit/a792ee4) | Combined claim filters and resolved version conflicts |
 | [a8ffe09](https://github.com/ramakrishnayamijala/fde-academy-hackathon-ragnarok/commit/a8ffe09) | Prepared the deployed application, scoped uploads and routing fixes |
+| [4e22ae2](https://github.com/ramakrishnayamijala/fde-academy-hackathon-ragnarok/commit/4e22ae2) | Extended attachment handling across the chat area and tested both drop targets |

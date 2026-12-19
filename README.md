@@ -13,7 +13,7 @@ LaneSure AI helps customers and claims staff check motor insurance records, esti
 
 ![LaneSure AI desktop](screenshots/welcome-1366.png)
 
-[Claim timeline](screenshots/status-1366.png) · [Payment and evidence](screenshots/assessment-dark-1920.png) · [Voice workspace](screenshots/voice-1366.png) · [Claim Explorer](screenshots/explorer-1366.png) · [Policy Library](screenshots/library-1366.png) · [Mobile](screenshots/welcome-390.png)
+[Claim timeline](screenshots/status-1366.png) · [Payment and evidence](screenshots/payment-1920.png) · [Voice workspace](screenshots/voice-1366.png) · [Claim Explorer](screenshots/explorer-1366.png) · [Policy Library](screenshots/library-1366.png) · [Mobile](screenshots/welcome-390.png)
 
 **[Live scorecard](SCORECARD.md) · 110/110 automated points** across 44 scenarios and 53 HTTP questions. D9 voice is evaluated separately in the recording.
 
@@ -50,7 +50,7 @@ flowchart LR
 
 We deployed our FastAPI service from source with Cloud Build, Artifact Registry and Cloud Run in asia-south1. The Python 3.12 container runs as a non-root user and serves the UI and API on the injected PORT. It reads bundled synthetic evidence and a read-only SQLite database. No external database or paid model is required.
 
-Revision `fde-academy-hackathon-ragnarok-00002-dzw` runs with 1 vCPU, 1 GiB memory, a 60-second timeout, request-based billing and zero to one instances. In-memory conversations and temporary files can expire when the instance stops. Use synthetic data only. The public service supports text PDFs, DOCX, XLSX, CSV and TXT. Scans, images and WAV transcription require the local review environment.
+Revision `fde-academy-hackathon-ragnarok-00003-c8m` runs with 1 vCPU, 1 GiB memory, a 60-second timeout, request-based billing and zero to one instances. In-memory conversations and temporary files can expire when the instance stops. Use synthetic data only. The public service supports text PDFs, DOCX, XLSX, CSV and TXT. Scans, images and WAV transcription require the local review environment.
 
 ## Run locally
 

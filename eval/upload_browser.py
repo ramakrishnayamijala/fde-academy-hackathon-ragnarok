@@ -108,24 +108,18 @@ with sync_playwright() as w:
     expect(p.locator("#fileList")).to_contain_text("Failed")
     p.click("#clearDocs")
     p.click("#closeFiles")
-    for mode in ["Dark", "Light"]:
-        for accent in ["rose", "teal"]:
-            p.select_option("#palette", mode)
-            p.click("#" + accent)
-            p.select_option("#density", "Compact" if accent == "teal" else "Comfort")
-            p.reload()
-            assert p.locator("body").get_attribute("data-accent") == accent
-            assert p.locator("#" + accent).get_attribute("aria-pressed") == "true"
-            assert p.input_value("#palette") == mode
-            p.screenshot(path=f"screenshots/{mode.lower()}-{accent}.png")
-            p.click("#attach")
-            put("Garage_Repair_Estimate")
-            expect(p.locator("#fileDetail")).to_contain_text("25600")
-            p.locator("#fileDetail input").last.fill("25100")
-            p.keyboard.press("Tab")
-            expect(p.locator("#fileDetail")).to_contain_text("Corrected")
-            p.click("#clearDocs")
-            p.click("#closeFiles")
+    for width, height in [(1366, 868), (390, 844)]:
+        p.set_viewport_size({"width": width, "height": height})
+        p.reload()
+        expect(p.locator("#composer #attach")).to_be_visible()
+        p.click("#attach")
+        put("Garage_Repair_Estimate")
+        expect(p.locator("#fileDetail")).to_contain_text("25600")
+        p.locator("#fileDetail input").last.fill("25100")
+        p.keyboard.press("Tab")
+        expect(p.locator("#fileDetail")).to_contain_text("Corrected")
+        p.click("#clearDocs")
+        p.click("#closeFiles")
     assert not errors, errors
     print("Upload, citations, payout, isolation and deletion passed")
     browser.close()

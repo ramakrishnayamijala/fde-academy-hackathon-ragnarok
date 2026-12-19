@@ -1,25 +1,9 @@
-const systemTheme=matchMedia('(prefers-color-scheme: dark)')
-let accent='rose'
-function preferences(){
-  document.body.dataset.accent=accent
-  for(const a of ['rose','teal'])$(a).setAttribute('aria-pressed',a===accent)
-  const t=$('palette').value,d=$('density').value
-  document.body.classList.toggle('dark',t==='Dark'||t==='System'&&systemTheme.matches)
-  document.body.classList.toggle('compact',d==='Compact')
-  try{localStorage.setItem('deskAccent',accent);localStorage.setItem('deskTheme',t);localStorage.setItem('deskDensity',d)}catch{}
-}
+// Retire only the old desk appearance keys. Preserve voice and panel settings.
 try{
-  const saved=localStorage.getItem('deskTheme')
-  $('palette').value=['Light','Dark','System'].includes(saved)?saved:'Light'
-  $('density').value=localStorage.getItem('deskDensity')==='Compact'?'Compact':'Comfort'
-  accent=localStorage.getItem('deskAccent')==='teal'?'teal':'rose'
+  for(const key of ['deskTheme','deskAccent','deskDensity'])localStorage.removeItem(key)
 }catch{}
-for(const a of ['rose','teal'])$(a).onclick=()=>{accent=a;preferences()}
-preferences()
-systemTheme.onchange=$('palette').onchange=$('density').onchange=preferences
-$('theme').onclick=()=>{$('palette').value=document.body.classList.contains('dark')?'Light':'Dark';preferences()}
-$('preferences').append(icon('adjust'))
-$('preferences').onclick=()=>$('prefs').showModal()
+$('voiceSettings').append(icon('adjust'))
+$('voiceSettings').onclick=()=>$('prefs').showModal()
 $('present').onclick=()=>{$('present').textContent=document.body.classList.toggle('present')?'Exit presentation':'Present'}
 document.addEventListener('keydown',e=>{
   if(e.altKey&&e.code==='KeyP')$('present').click()

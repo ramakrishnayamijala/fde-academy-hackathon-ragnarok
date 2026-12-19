@@ -37,3 +37,7 @@
 ChatGPT/Codex generated the initial implementation during this event. Local Codex integrated and extended it. Claude Code’s independent audit exposed dropped filters, version ambiguity and paraphrase failures. The final router validates unused count terms, normalizes intent phrases and reads regional membership from manual 1.23 and 1.24. Unknown filters require clarification.
 
 File extracts live in a temporary room tied to a random token and demo identity. They can identify discrepancies but cannot establish ownership, change an assessment or authorize payment. The existing calculator reads verified records. F6 supplies the document checklist. Automatic OCR and speech candidates require human verification. The lean cloud image omits the optional OCR and offline audio stack. This keeps the API independent of model downloads but limits deployed formats.
+
+## 6. Keep one consistent desk layout
+
+We restored the navy sidebar and teal actions from the earlier claims workspace. A single visual style reduces the number of layouts to maintain. Users retain panel resizing, responsive navigation, presentation mode and voice settings.

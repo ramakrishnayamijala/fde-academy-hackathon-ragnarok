@@ -11,9 +11,9 @@
 | app/index.html | Static shell for three panels, dialogs and voice controls |
 | app/static/chat.js | Identity reset, conversations, request cancellation, copy, safe text rendering |
 | app/static/desk.js | Navigation, disclosure chips, timeline, review panel, demonstration examples and microphone analyser |
-| app/static/editorial.js | Theme and density preferences, status, panel resizing, presentation, print, version comparison, speech pause and simulation |
+| app/static/editorial.js | Status, panel resizing, presentation, print, version comparison, speech pause and simulation |
 | app/static/voice.js | Recognition, final transcript confirmation, ID normalization, Indian number speech and loop control |
-| app/static/style.css, desk.css, editorial.css | Base layout, workspace and editorial theme tokens |
+| app/static/style.css, desk.css, editorial.css | Base layout, workspace and responsive desk styling |
 | local.py and Windows launchers | Validate project process before stop, health-check startup and run tests |
 | eval/ingest.py | Offline OCR and speech candidates. Originals require human validation |
 | eval/check.py, test_desk.py, test_workspace.py, overnight.py | Answer, mutation, privacy, follow-up and simulation regressions |
