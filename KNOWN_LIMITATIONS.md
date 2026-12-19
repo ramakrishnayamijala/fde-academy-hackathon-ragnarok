@@ -7,4 +7,4 @@
 - Browser speech can use the browser vendor's service. Only use synthetic details. Hindi coverage is limited. A real microphone and speaker demonstration is pending.
 - Context expires after 30 minutes, a restart or instance replacement. Status timelines show the workflow, with actual dates listed separately.
 - Temporary extracts expire after 15 minutes or process replacement. Uploaded files are untrusted. Masking is heuristic. Use synthetic data only. The lean cloud image lacks optional OCR and local transcription.
-- Local results exclude cloud cold starts. Public scoring, the video and judge verification remain outstanding.
+- Local results exclude cloud cold starts. The public service scored 110/110. The video and judge verification remain outstanding.

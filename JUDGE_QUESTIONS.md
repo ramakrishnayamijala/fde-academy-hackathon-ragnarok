@@ -1,15 +1,15 @@
-# Judge questions · quick answers
+# Our answers for judges
 
 1. **Who benefits?** Customers checking claims and staff calculating or reviewing estimates.
 2. **What is AI-assisted?** Local ranked retrieval, offline recognition and browser speech. Answer generation uses explicit rules.
 3. **Where did the baseline come from?** ChatGPT/Codex generated it during this hackathon from the organizer’s kit. Local Codex integrated it and Claude Code reviewed it.
-4. **How do you chunk?** By contract clause, manual section, endorsement, worksheet cell or reviewed media locator.
+4. **How do we chunk?** By contract clause, manual section, endorsement, worksheet cell or reviewed media locator.
 5. **Why BM25?** It preserves exact vocabulary and rewards informative terms.
 6. **What supplies semantic similarity?** A 64-dimensional projection fitted on local TF-IDF vectors.
 7. **How are results reranked?** Version and authority metadata, domain aliases and vector similarity.
 8. **Is all routing semantic?** No. Structured tasks select known clauses and SQL directly.
 9. **Which date matters?** Policy start selects wording. Loss and intimation dates determine specific exceptions.
-10. **How do you resolve amendments?** Check governing references, effective periods and approval or withdrawal status.
+10. **How do we resolve amendments?** Check governing references, effective periods and approval or withdrawal status.
 11. **What if the FAQ conflicts?** Contract clause A3 gives the wording priority.
 12. **Why review scans?** The OCR layer can disagree with a signed image.
 13. **What if a file changes?** At restart, mismatched reviewed extracts are withheld.
@@ -26,7 +26,7 @@
 24. **What stops injected SQL?** Fixed statements, bound values, a read-only URI and query-only mode.
 25. **What isolates conversations?** Identity, role and conversation ID scope short-lived memory.
 26. **What prevents speech feedback?** Recognition finishes before synthesis. Continuous mode resumes after speech.
-27. **How do you measure retrieval?** Compare expected file and locator against ranked results independently of answers.
+27. **How do we measure retrieval?** Compare expected file and locator against ranked results independently of answers.
 28. **Why separate the review set?** Development probes were used in tuning and cannot predict unseen accuracy.
 29. **What limits scaling?** In-process context, local indexes and single-instance configuration.
 30. **What is essential before production?** Real identity, protected data storage, human approval, audit logs and independent validation.

@@ -4,13 +4,13 @@ Checked against the ten-page participant pack and seven written guides. The kit'
 
 | ID | Source | Requirement | Implementation | Test or evidence | Result and limitation |
 |---|---|---|---|---|---|
-| API | API.md, pack 2 and 6 | POST /ask with identity, context and sources | app/app.py | runner.py | Local pass, public pending |
+| API | API.md, pack 2 and 6 | POST /ask with identity, context and sources | app/app.py | runner.py | Local and public pass |
 | DATA | DATA.md, pack 1–2 | Evidence and read-only DB | evidence.py, workspace.py | test_desk.py, test_workspace.py | Local pass, changes require restart |
 | PAY | PRIMER.md, pack 7 | Code-based calculations | rules.py | estimate and boundary tests | Local pass, estimates only |
 | SEARCH | TOOLS.md, pack 8 | Measure retrieval | eval/measure.py | EVALUATION.md | Local BM25 and latent vectors. Hosted models, model-written SQL and named providers are optional examples |
-| GIT | START_HERE.md, pack 3 | Exact public name and midnight form | DEPLOYMENT.md | Git remote check | Midnight publication not verified. Contact organizers immediately |
-| DOC | START_HERE.md, pack 10 | Required documents and screenshots | README, PRD, DECISIONS, EVALUATION, screenshots | File review | Participant, team if applicable and link fields pending |
-| HOST | START_HERE.md, pack 3 | Public service through 11 AM and public scorecard | Dockerfile, verify.py | LOCAL_SCORECARD.md | Live URL and SCORECARD.md pending |
+| GIT | START_HERE.md, pack 3 | Exact public name and midnight form | DEPLOYMENT.md | Git remote check | Public after midnight. Form confirmation outstanding |
+| DOC | START_HERE.md, pack 10 | Required documents and screenshots | README, PRD, DECISIONS, EVALUATION, screenshots | File review | Individual contribution details and video link pending |
+| HOST | START_HERE.md, pack 3 | Public service through 11 AM and public scorecard | Dockerfile, verify.py | SCORECARD.md | Public endpoint verified, 110/110 |
 | VIDEO | VIDEO.md, pack 9 | English narrated live walkthrough with all levels, refusal, media and retrieval | DEMO_SCRIPT.md | Manual | Recording and link pending |
 
 ## Scenario matrix

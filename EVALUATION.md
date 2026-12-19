@@ -2,7 +2,7 @@
 
 ## Automated score
 
-[Local scorecard](LOCAL_SCORECARD.md) · **110/110** on the original 53 HTTP questions across 44 scenarios. Level scores were 7/7, 28/28, 51/51 and 24/24. No checked scenario failed. D9 requires a separate recording. Live results are pending.
+[Local scorecard](LOCAL_SCORECARD.md) · **110/110** on the original 53 HTTP questions across 44 scenarios. Level scores were 7/7, 28/28, 51/51 and 24/24. No checked scenario failed. D9 requires a separate recording. The [live scorecard](SCORECARD.md) also records **110/110**. On 19 December we ran the unmodified tools/runner.py against [the public endpoint](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/ask) with scenarios/questions.jsonl. All 53 requests returned in 13 seconds. The original tools/score.py marked 44/44 scenarios handled. Public Chromium checks verified the payment breakdown, citations, synthetic PDF upload and deletion, and simulated voice events. D9 still requires physical audio.
 
 ## Retrieval independent of answer generation
 
@@ -33,7 +33,9 @@ The first 18 probes are retained from the update. Another 40 exercise exclusions
 
 ## Blind results and later regression checks
 
-Claude Code measured **6/10 on ten fresh blind questions**. After inspecting the four misses, we normalized approval, survey, progress and notification language. The same prompts now return approval authority, filtered remarks, claim stage and v4 F1’s 48-hour limit. This rerun is a development check. No new blind score is available.
+**Latest independent audit, separate from the official scenarios.** Claude Code measured 32/53 correct on fresh prompts (60.4%). Two answers were confidently wrong and 19 abstained or requested clarification. The reviewer reported no privacy leaks in that set. These 53 prompts differ from the official 53. The official score measures published scenarios.
+
+Claude Code measured **6/10 on ten fresh blind questions**. After inspecting the four misses, we normalized approval, survey, progress and notification language. The same prompts now return approval authority, filtered remarks, claim stage and v4 F1’s 48-hour limit. This rerun is a development check. Claude Code subsequently scored the repeated set at 10/10 after tuning.
 
 The earlier 104-question set was reproduced against the baseline checkpoint and rerun after fixes. **103/104 is tuned regression performance**. The remaining disagreement concerns G-101 before the first available dated register. The assistant declined to infer eligibility from a later snapshot.
 

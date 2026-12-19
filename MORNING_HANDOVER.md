@@ -4,24 +4,18 @@
 
 ## Immediate actions in order
 
-1. **GitHub publication remains blocked.** No signed-in GitHub CLI account, no origin, no verified public repository URL. The midnight milestone has passed. Notify organizers immediately. Run the first command below and tell Codex once signed in. The overnight publication watcher was cancelled when external tasks were deferred. Submit the verified public link via the event's WhatsApp form.
-2. **Cloud Run remains blocked.** Sign in with the second command and provide a project ID, authorization and confirmed free coverage, including build and storage. No billing changes or resources were created. [Deployment](DEPLOYMENT.md) has exact commands for asia-south1 and live checks.
-3. After deployment run the original scorer through verify.py with the real HTTPS base URL. Inspect the generated SCORECARD.md. LOCAL_SCORECARD.md is local only. Update README with public service, API, video and real participant details. Complete TEAM.md for a pair.
-4. Rehearse now. Record an 8–10 minute English screen walkthrough on the live service using [DEMO_SCRIPT.md](DEMO_SCRIPT.md). Capture real microphone input, audible output and visible F1 citation. Publish a viewable video, check it signed out, push the final links and verify public main before 9 AM. Keep the service up until 11 AM.
+1. [Public repository](https://github.com/ramakrishnayamijala/fde-academy-hackathon-ragnarok) and [Cloud Run service](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app) are live. Confirm the WhatsApp submission with the organizers because publication was after midnight.
+2. The [official live scorecard](SCORECARD.md) records 110/110. Check participant contributions with Ram and Bhargav.
+3. Rehearse now. Record an 8–10 minute English screen walkthrough on the live service using [DEMO_SCRIPT.md](DEMO_SCRIPT.md). Capture real microphone input, audible output and visible F1 citation. Publish a viewable video, check it signed out, push the final links and verify public main before 9 AM. Keep the service up until 11 AM.
 
-~~~powershell
-gh auth login --hostname github.com --git-protocol https --web
-gcloud.cmd auth login
-~~~
-
-Do not share tokens or device codes. If the CLI is missing in the current terminal, reopen PowerShell.
+Keep credentials off camera.
 
 ## Local verification
 
 - Clean restart succeeded. The full Windows test launcher passed. [Official local score](LOCAL_SCORECARD.md) is 110/110 across 44 scenarios and 53 replies. Median 16 ms, P95 33 ms, maximum 117 ms.
 - All 102 additional checks and 24 viewport/theme/density combinations passed. Review questions improved from 75 to 103 out of 104 after fixes. Historical eligibility for G-101 in June remains unverified.
 - On 58 development probes, recall@1/3/5 is 70.7% / 93.1% / 100%, MRR@5 0.823. The original 18 retain 88.9% / 100% at one and five. The independent pre-fix sample reached 18/24 at five and 24/24 after tuning. Fresh blind answers scored 6/10 before inspection.
-- Physical voice, public deployment, live scoring and video are pending. Local Docker engine was unavailable. [Known limitations](KNOWN_LIMITATIONS.md) and [technical handover](TECHNICAL_HANDOVER.md).
+- Physical voice and video are pending. Cloud Build built the deployed image. [Known limitations](KNOWN_LIMITATIONS.md) and [technical handover](TECHNICAL_HANDOVER.md).
 
 ## How it works
 

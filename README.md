@@ -7,13 +7,15 @@ LaneSure AI helps customers and claims staff check motor insurance records, esti
 
 | Entry | Access |
 |---|---|
-| Live assistant and API | Pending deployment. [Local assistant](http://127.0.0.1:8000/) · [Local API](http://127.0.0.1:8000/docs) |
+| Live assistant and API | [Open LaneSure](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app) · [API documentation](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/docs) · [Health](https://fde-academy-hackathon-ragnarok-672510983418.asia-south1.run.app/health) |
 | Video walkthrough | Pending recording · [Nine-minute script](DEMO_SCRIPT.md) |
-| Team | Participant details pending |
+| Team | Ram ([@ramakrishnayamijala](https://github.com/ramakrishnayamijala)) and Bhargav Bonthapally ([@bhargav427b](https://github.com/bhargav427b)) · [Contributions](TEAM.md) |
 
 ![LaneSure AI desktop](screenshots/welcome-1366.png)
 
 [Claim timeline](screenshots/status-1366.png) · [Payment and evidence](screenshots/assessment-dark-1920.png) · [Voice workspace](screenshots/voice-1366.png) · [Claim Explorer](screenshots/explorer-1366.png) · [Policy Library](screenshots/library-1366.png) · [Mobile](screenshots/welcome-390.png)
+
+**[Live scorecard](SCORECARD.md) · 110/110 automated points** across 44 scenarios and 53 HTTP questions. D9 voice is evaluated separately in the recording.
 
 ## Try it
 
@@ -44,6 +46,12 @@ flowchart LR
     M --> V[Chat and optional speech]
 ```
 
+## Public deployment
+
+We deployed our FastAPI service from source with Cloud Build, Artifact Registry and Cloud Run in asia-south1. The Python 3.12 container runs as a non-root user and serves the UI and API on the injected PORT. It reads bundled synthetic evidence and a read-only SQLite database. No external database or paid model is required.
+
+Revision `fde-academy-hackathon-ragnarok-00001-jl5` runs with 1 vCPU, 1 GiB memory, a 60-second timeout, request-based billing and zero to one instances. In-memory conversations and temporary files can expire when the instance stops. Use synthetic data only. The public service supports text PDFs, DOCX, XLSX, CSV and TXT. Scans, images and WAV transcription require the local review environment.
+
 ## Run locally
 
 On the prepared Windows laptop, double-click `START_LANESURE.bat`. Use `STOP_LANESURE.bat` to stop that server or `RUN_TESTS.bat` for the complete local suite. See [testing](TESTING.md) for browser dependencies. Alt+P toggles presentation and Alt+N starts a new conversation.
@@ -60,9 +68,9 @@ Open http://127.0.0.1:8000/. In another terminal run `.\.venv\Scripts\python.exe
 
 ## Results
 
-| Local measurement | Result |
+| Measurement | Result |
 |---|---|
-| [Official automated scenarios](LOCAL_SCORECARD.md) | 110/110 · 44/44 scenarios · 53 replies |
+| [Live official automated scenarios](SCORECARD.md) · [Local](LOCAL_SCORECARD.md) | 110/110 · 44/44 scenarios · 53 replies |
 | [Additional checks](TESTING.md) | 102 local checks plus browser and upload tests |
 | [Retrieval](EVALUATION.md) | 41/58 at rank one and 58/58 in the first five on development probes |
 | D9 | Browser events simulated. Hardware demonstration pending |
